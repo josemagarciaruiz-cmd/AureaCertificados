@@ -49,12 +49,12 @@ export const TGSS_TRAMITES: TgssTramite[] = [
 ]
 
 export const TGSS_BLOCKS = [
-  { id: 'inscripcion', label: 'Inscripción de empresas', color: '#a78bfa' },
-  { id: 'afiliacion', label: 'Afiliación Régimen General', color: '#60a5fa' },
-  { id: 'reta', label: 'RETA — Autónomos', color: '#34d399' },
-  { id: 'cotizacion', label: 'Cotización — Recaudación', color: '#fb923c' },
-  { id: 'especiales', label: 'Sistemas especiales', color: '#f472b6' },
-  { id: 'prestaciones', label: 'Prestaciones INSS', color: '#facc15' },
+  { id: 'inscripcion', label: 'Inscripción de empresas', color: '#8568c9' },
+  { id: 'afiliacion', label: 'Afiliación Régimen General', color: '#3b7dd8' },
+  { id: 'reta', label: 'RETA — Autónomos', color: '#2f9e74' },
+  { id: 'cotizacion', label: 'Cotización — Recaudación', color: '#c8692e' },
+  { id: 'especiales', label: 'Sistemas especiales', color: '#c05a8b' },
+  { id: 'prestaciones', label: 'Prestaciones INSS', color: '#a87d0e' },
   { id: 'certificados', label: 'Certificados y consultas', color: '#71717a' },
-  { id: 'notificaciones', label: 'Notificaciones', color: '#06b6d4' },
+  { id: 'notificaciones', label: 'Notificaciones', color: '#17899f' },
 ]

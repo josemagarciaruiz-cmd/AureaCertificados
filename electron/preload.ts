@@ -1,7 +1,17 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
 const api = {
+  updates: {
+    check: () => ipcRenderer.invoke('update:check'),
+    install: () => ipcRenderer.invoke('update:install'),
+    onProgress: (callback: (percent: number) => void) => {
+      const listener = (_: unknown, percent: number) => callback(percent)
+      ipcRenderer.on('update:progress', listener)
+      return () => { ipcRenderer.removeListener('update:progress', listener) }
+    },
+  },
   app: {
+    quit: () => ipcRenderer.invoke('app:quit'),
     getVersion: () => ipcRenderer.invoke('app:getVersion'),
     openExternal: (url: string) => ipcRenderer.invoke('app:openExternal', url),
   },

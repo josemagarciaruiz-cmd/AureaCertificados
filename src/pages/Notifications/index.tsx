@@ -82,14 +82,14 @@ export default function Notifications() {
         <div>
           <div className="kicker mb-1">Administraciones públicas</div>
           <div className="divider-gold-thin mb-3" style={{ width: '40px' }} />
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>
             {unreadCount > 0 ? `${unreadCount} alertas nuevas` : 'Sin alertas nuevas'}
           </p>
         </div>
         {activeTab === 'alerts' && (
           <button
             className="btn-secondary"
-            style={{ fontSize: '11px' }}
+            style={{ fontSize: '13px' }}
             onClick={handleRefresh}
             disabled={refreshing}
           >
@@ -102,21 +102,21 @@ export default function Notifications() {
       <div className="flex gap-1 mb-5" style={{ borderBottom: '1px solid var(--color-border)', paddingBottom: '0' }}>
         <button
           className={activeTab === 'alerts' ? 'btn-primary' : 'btn-ghost'}
-          style={{ padding: '0.5rem 1rem', fontSize: '11px', borderRadius: '4px 4px 0 0', marginBottom: '-1px' }}
+          style={{ padding: '0.5rem 1rem', fontSize: '13px', borderRadius: '4px 4px 0 0', marginBottom: '-1px' }}
           onClick={() => setActiveTab('alerts')}
         >
-          Alertas {unreadCount > 0 && <span style={{ marginLeft: '4px', background: 'var(--color-danger)', color: '#fff', borderRadius: '8px', padding: '0 5px', fontSize: '9px' }}>{unreadCount}</span>}
+          Alertas {unreadCount > 0 && <span style={{ marginLeft: '4px', background: 'var(--color-danger)', color: '#fff', borderRadius: '8px', padding: '0 5px', fontSize: '12px' }}>{unreadCount}</span>}
         </button>
         <button
           className={activeTab === 'dehu' ? 'btn-primary' : 'btn-ghost'}
-          style={{ padding: '0.5rem 1rem', fontSize: '11px', borderRadius: '4px 4px 0 0', marginBottom: '-1px' }}
+          style={{ padding: '0.5rem 1rem', fontSize: '13px', borderRadius: '4px 4px 0 0', marginBottom: '-1px' }}
           onClick={() => setActiveTab('dehu')}
         >
           Buzón DEHU
         </button>
         <button
           className={activeTab === 'lexnet' ? 'btn-primary' : 'btn-ghost'}
-          style={{ padding: '0.5rem 1rem', fontSize: '11px', borderRadius: '4px 4px 0 0', marginBottom: '-1px' }}
+          style={{ padding: '0.5rem 1rem', fontSize: '13px', borderRadius: '4px 4px 0 0', marginBottom: '-1px' }}
           onClick={() => setActiveTab('lexnet')}
         >
           Buzón LexNET
@@ -138,7 +138,7 @@ export default function Notifications() {
             <button
               key={val}
               className={statusFilter === val ? 'btn-primary' : 'btn-secondary'}
-              style={{ padding: '0.5rem 0.85rem', fontSize: '10px' }}
+              style={{ padding: '0.5rem 0.85rem', fontSize: '12px' }}
               onClick={() => setStatusFilter(val)}
             >
               {label}{count > 0 ? ` (${count})` : ''}
@@ -180,34 +180,34 @@ export default function Notifications() {
                     </span>
                   </td>
                   <td>
-                    <div style={{ fontSize: '12px', color: 'var(--color-text-primary)', fontWeight: 500 }}>
+                    <div style={{ fontSize: '13px', color: 'var(--color-text-primary)', fontWeight: 500 }}>
                       {n.organism}
                     </div>
                     {n.client_name && (
-                      <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>{n.client_name}</div>
+                      <div style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>{n.client_name}</div>
                     )}
                     {isSystem && (
-                      <div style={{ fontSize: '9px', fontFamily: 'var(--font-mono)', color: 'var(--color-text-muted)', marginTop: '2px', letterSpacing: '0.05em' }}>
+                      <div style={{ fontSize: '12px', fontVariantNumeric: 'tabular-nums', color: 'var(--color-text-muted)', marginTop: '2px', }}>
                         ALERTA AUTOMÁTICA
                       </div>
                     )}
                   </td>
-                  <td style={{ fontSize: '13px', color: 'var(--color-text-primary)', maxWidth: '320px' }}>
+                  <td style={{ fontSize: '14px', color: 'var(--color-text-primary)', maxWidth: '320px' }}>
                     {n.subject || '—'}
                   </td>
-                  <td style={{ fontSize: '12px', minWidth: '90px' }}>
+                  <td style={{ fontSize: '13px', minWidth: '90px' }}>
                     {n.deadline ? (
                       <div>
                         <div style={{ color: daysLeft !== null && daysLeft <= 7 ? 'var(--color-danger)' : 'var(--color-text-primary)' }}>
                           {format(parseISO(n.deadline), 'dd/MM/yyyy', { locale: es })}
                         </div>
                         {daysLeft !== null && daysLeft >= 0 && (
-                          <div style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>
+                          <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
                             en {daysLeft}d
                           </div>
                         )}
                         {daysLeft !== null && daysLeft < 0 && (
-                          <div style={{ fontSize: '10px', color: 'var(--color-danger)' }}>vencido</div>
+                          <div style={{ fontSize: '12px', color: 'var(--color-danger)' }}>vencido</div>
                         )}
                       </div>
                     ) : '—'}
@@ -215,7 +215,7 @@ export default function Notifications() {
                   <td>
                     <select
                       className="field-select"
-                      style={{ width: 'auto', padding: '0.3rem 0.5rem', fontSize: '11px' }}
+                      style={{ width: 'auto', padding: '0.3rem 0.5rem', fontSize: '13px' }}
                       value={n.status}
                       onChange={(e) => handleStatus(n.id, e.target.value)}
                     >
@@ -228,7 +228,7 @@ export default function Notifications() {
                   <td>
                     <button
                       title="Eliminar"
-                      style={{ fontSize: '12px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: '0 4px' }}
+                      style={{ fontSize: '13px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: '0 4px' }}
                       onClick={() => handleDelete(n.id)}
                     >
                       ✕

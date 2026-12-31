@@ -161,8 +161,12 @@ export class CertBroker {
 /** -EncodedCommand evita todos los problemas de comillas de cmd.exe. */
 async function powershell(script: string): Promise<string> {
   const encoded = Buffer.from(`$ProgressPreference = 'SilentlyContinue'\n${script}`, 'utf16le').toString('base64')
+  // Si el proceso padre es PowerShell 7, la PSModulePath heredada impide a Windows
+  // PowerShell cargar sus módulos de certificados. Sin ella usa la suya por defecto.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'))
   const { stdout } = await run('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded], {
     timeout: 30000,
+    env,
   })
   return stdout.toString()
 }
@@ -186,7 +190,8 @@ foreach ($store in 'Cert:\\CurrentUser\\My', 'Cert:\\LocalMachine\\My') {
 Write-Output "AUREA:$found"`)
         const found = out.match(/AUREA:(identity|cert-only|absent)/)?.[1]
         return (found as Presence | undefined) ?? 'unknown'
-      } catch {
+      } catch (err) {
+        console.warn('No se pudo consultar el almacén de certificados:', (err as Error).message.slice(-600))
         return 'unknown'
       }
     },

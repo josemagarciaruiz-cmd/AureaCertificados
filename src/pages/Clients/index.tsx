@@ -50,7 +50,7 @@ export default function Clients() {
         <div>
           <div className="kicker mb-1">Gestión</div>
           <div className="divider-gold-thin mb-3" style={{ width: '40px' }} />
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>
             {clients.length} clientes registrados
           </p>
         </div>
@@ -99,15 +99,15 @@ export default function Clients() {
                   <span style={{ color: 'var(--color-text-primary)', fontWeight: 500 }}>{c.name}</span>
                 </td>
                 <td>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--color-accent)' }}>
+                  <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '13px', color: 'var(--color-accent)' }}>
                     {c.nif_cif}
                   </span>
                 </td>
                 <td>
                   <span className="badge badge-accent">{TYPE_LABELS[c.type] ?? c.type}</span>
                 </td>
-                <td style={{ color: 'var(--color-text-muted)', fontSize: '12px' }}>{c.email || '—'}</td>
-                <td style={{ fontSize: '12px' }}>{c.city || '—'}</td>
+                <td style={{ color: 'var(--color-text-muted)', fontSize: '13px' }}>{c.email || '—'}</td>
+                <td style={{ fontSize: '13px' }}>{c.city || '—'}</td>
                 <td>
                   <span className="badge badge-pending">{c.cert_count}</span>
                 </td>
@@ -116,10 +116,10 @@ export default function Clients() {
                 </td>
                 <td>
                   <div className="flex gap-2">
-                    <button className="btn-ghost" style={{ fontSize: '11px' }} onClick={() => { setEditing(c); setShowForm(true) }}>
+                    <button className="btn-ghost" style={{ fontSize: '13px' }} onClick={() => { setEditing(c); setShowForm(true) }}>
                       Editar
                     </button>
-                    <button className="btn-ghost" style={{ fontSize: '11px', color: 'var(--color-danger)' }} onClick={() => handleDelete(c.id)}>
+                    <button className="btn-ghost" style={{ fontSize: '13px', color: 'var(--color-danger)' }} onClick={() => handleDelete(c.id)}>
                       Eliminar
                     </button>
                   </div>

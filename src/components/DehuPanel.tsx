@@ -37,20 +37,20 @@ export default function DehuPanel() {
         className="card"
         style={{ padding: '1rem 1.5rem', marginBottom: '1.5rem', background: 'var(--color-bg-secondary)' }}
       >
-        <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: '0.75rem' }}>
+        <p style={{ fontSize: '14px', color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: '0.75rem' }}>
           DEHU identifica al usuario por su certificado digital. Selecciona un cliente para abrir su bandeja de notificaciones directamente, autenticado con su propio certificado. Si tienes apoderamiento en el REA, abre DEHU con tu propio certificado de colaborador social.
         </p>
         <div className="flex gap-2 flex-wrap">
           <button
             className="btn-secondary"
-            style={{ fontSize: '11px' }}
+            style={{ fontSize: '13px' }}
             onClick={() => setGlobalPicker(true)}
           >
             Abrir con mi certificado →
           </button>
           <button
             className="btn-ghost"
-            style={{ fontSize: '11px' }}
+            style={{ fontSize: '13px' }}
             onClick={() => window.api.app.openExternal(DEHU_URL)}
           >
             Ir a DEHU sin certificado →
@@ -61,7 +61,7 @@ export default function DehuPanel() {
       {/* Empty state — no clients at all */}
       {clients.length === 0 && (
         <div className="card" style={{ padding: '2.5rem', textAlign: 'center' }}>
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>
             No hay clientes registrados.
           </p>
         </div>
@@ -70,10 +70,10 @@ export default function DehuPanel() {
       {/* Empty state — clients but no certs */}
       {clients.length > 0 && withCerts.length === 0 && (
         <div className="card" style={{ padding: '2.5rem', textAlign: 'center' }}>
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginBottom: '0.5rem' }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)', marginBottom: '0.5rem' }}>
             Ningún cliente tiene certificados importados todavía.
           </p>
-          <p style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
             Importa los certificados desde la sección <strong>Certificados</strong> para poder abrir DEHU con ellos.
           </p>
         </div>
@@ -116,7 +116,7 @@ export default function DehuPanel() {
                       {c.name}
                     </td>
                     <td>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--color-accent)' }}>
+                      <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '13px', color: 'var(--color-accent)' }}>
                         {c.nif_cif}
                       </span>
                     </td>
@@ -127,7 +127,7 @@ export default function DehuPanel() {
                       <div className="flex items-center gap-2">
                         <button
                           className="btn-ghost"
-                          style={{ fontSize: '11px' }}
+                          style={{ fontSize: '13px' }}
                           onClick={() => window.api.app.openExternal(DEHU_URL)}
                           title="Abrir DEHU sin autenticación automática"
                         >
@@ -135,7 +135,7 @@ export default function DehuPanel() {
                         </button>
                         <button
                           className="btn-ghost"
-                          style={{ fontSize: '11px', color: 'var(--color-accent)' }}
+                          style={{ fontSize: '13px', color: 'var(--color-accent)' }}
                           onClick={() => setCertPicker(c)}
                           title="Abrir DEHU autenticado con el certificado de este cliente"
                         >
@@ -150,7 +150,7 @@ export default function DehuPanel() {
           </div>
 
           {noCertsCount > 0 && (
-            <p style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '0.75rem', fontFamily: 'var(--font-mono)' }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '0.75rem', fontVariantNumeric: 'tabular-nums' }}>
               {noCertsCount} cliente{noCertsCount !== 1 ? 's' : ''} sin certificados no aparece{noCertsCount !== 1 ? 'n' : ''} en esta lista.
             </p>
           )}

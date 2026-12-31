@@ -128,7 +128,7 @@ export default function ImportFromOsStoreModal({ onClose, onImported }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.75)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'var(--color-backdrop)' }}>
       <div className="card w-full max-w-4xl p-0" style={{ maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}>
         <div className="flex items-center justify-between px-6 py-5 border-b" style={{ borderColor: 'var(--color-border)', flexShrink: 0 }}>
           <div>
@@ -186,38 +186,38 @@ export default function ImportFromOsStoreModal({ onClose, onImported }: Props) {
                         />
                       </td>
                       <td>
-                        <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--color-text-primary)' }}>
+                        <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--color-text-primary)' }}>
                           {extractCN(row.subject)}
                         </div>
-                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-text-muted)' }}>
+                        <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: '12px', color: 'var(--color-text-muted)' }}>
                           {row.thumbprint.slice(0, 24)}...
                         </div>
                         {row.exportable === false && (
-                          <span className="badge badge-critical" style={{ fontSize: '9px', marginTop: '2px' }}>
+                          <span className="badge badge-critical" style={{ fontSize: '12px', marginTop: '2px' }}>
                             ✕ CAPI bloqueado
                           </span>
                         )}
                         {row.exportable === 'cng_locked' && (
-                          <span className="badge badge-warning" style={{ fontSize: '9px', marginTop: '2px' }}>
+                          <span className="badge badge-warning" style={{ fontSize: '12px', marginTop: '2px' }}>
                             ⚡ CNG — se forzará exportación
                           </span>
                         )}
                       </td>
                       <td>
-                        <div style={{ fontSize: '12px' }}>
+                        <div style={{ fontSize: '13px' }}>
                           {format(new Date(row.notAfter), 'dd/MM/yyyy', { locale: es })}
                         </div>
                         {days < 0
-                          ? <span className="badge badge-critical" style={{ fontSize: '9px' }}>Caducado</span>
+                          ? <span className="badge badge-critical" style={{ fontSize: '12px' }}>Caducado</span>
                           : days <= 60
-                          ? <span className="badge badge-warning" style={{ fontSize: '9px' }}>{days}d</span>
-                          : <span className="badge badge-ok" style={{ fontSize: '9px' }}>{days}d</span>
+                          ? <span className="badge badge-warning" style={{ fontSize: '12px' }}>{days}d</span>
+                          : <span className="badge badge-ok" style={{ fontSize: '12px' }}>{days}d</span>
                         }
                       </td>
                       <td>
                         <input
                           className="field-input"
-                          style={{ fontSize: '12px', padding: '0.3rem 0.5rem' }}
+                          style={{ fontSize: '13px', padding: '0.3rem 0.5rem' }}
                           value={row.alias}
                           onChange={(e) => updateRow(row.thumbprint, 'alias', e.target.value)}
                           disabled={!row.selected || importing}
@@ -228,7 +228,7 @@ export default function ImportFromOsStoreModal({ onClose, onImported }: Props) {
                         <input
                           className="field-input"
                           type="password"
-                          style={{ fontSize: '12px', padding: '0.3rem 0.5rem', maxWidth: '140px' }}
+                          style={{ fontSize: '13px', padding: '0.3rem 0.5rem', maxWidth: '140px' }}
                           value={row.password}
                           onChange={(e) => updateRow(row.thumbprint, 'password', e.target.value)}
                           disabled={!row.selected || importing || row.status === 'ok'}
@@ -238,7 +238,7 @@ export default function ImportFromOsStoreModal({ onClose, onImported }: Props) {
                       <td>
                         <select
                           className="field-select"
-                          style={{ fontSize: '12px', padding: '0.3rem 0.5rem' }}
+                          style={{ fontSize: '13px', padding: '0.3rem 0.5rem' }}
                           value={row.clientId}
                           onChange={(e) => updateRow(row.thumbprint, 'clientId', e.target.value)}
                           disabled={!row.selected || importing}
@@ -251,16 +251,16 @@ export default function ImportFromOsStoreModal({ onClose, onImported }: Props) {
                       </td>
                       <td>
                         {row.status === 'importing' && (
-                          <span style={{ fontSize: '11px', color: 'var(--color-accent)' }}>Importando...</span>
+                          <span style={{ fontSize: '13px', color: 'var(--color-accent)' }}>Importando...</span>
                         )}
                         {row.status === 'ok' && (
-                          <span className="badge badge-ok" style={{ fontSize: '10px' }}>✓ Listo</span>
+                          <span className="badge badge-ok" style={{ fontSize: '12px' }}>✓ Listo</span>
                         )}
                         {row.status === 'error' && (
                           <div>
-                            <span className="badge badge-critical" style={{ fontSize: '10px' }}>Error</span>
+                            <span className="badge badge-critical" style={{ fontSize: '12px' }}>Error</span>
                             {row.error && (
-                              <div style={{ fontSize: '10px', color: 'var(--color-danger)', marginTop: '3px', maxWidth: '200px', wordBreak: 'break-word', lineHeight: 1.3 }}>
+                              <div style={{ fontSize: '12px', color: 'var(--color-danger)', marginTop: '3px', maxWidth: '200px', wordBreak: 'break-word', lineHeight: 1.3 }}>
                                 {row.error}
                               </div>
                             )}
@@ -293,7 +293,7 @@ export default function ImportFromOsStoreModal({ onClose, onImported }: Props) {
                 disabled={importing || done}
                 style={{ maxWidth: '280px' }}
               />
-              <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+              <span style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
                 Los certificados seleccionados se cifrarán y guardarán en el almacén seguro.
               </span>
             </div>

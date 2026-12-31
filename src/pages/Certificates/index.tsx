@@ -90,7 +90,7 @@ export default function Certificates() {
         <div>
           <div className="kicker mb-1">Almacén seguro</div>
           <div className="divider-gold-thin mb-3" style={{ width: '40px' }} />
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>
             {certs.length} certificados · cifrados AES-256-GCM
           </p>
         </div>
@@ -107,7 +107,7 @@ export default function Certificates() {
         </div>
       </div>
 
-      <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginBottom: '0.75rem' }}>
+      <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginBottom: '0.75rem' }}>
         Marca varios certificados con las casillas de la izquierda para acceder al mismo portal con todos ellos a la vez.
       </p>
 
@@ -124,7 +124,7 @@ export default function Certificates() {
             <button
               key={f}
               className={filter === f ? 'btn-primary' : 'btn-secondary'}
-              style={{ padding: '0.5rem 1rem', fontSize: '10px' }}
+              style={{ padding: '0.5rem 1rem', fontSize: '12px' }}
               onClick={() => setFilter(f)}
             >
               {f === 'all' ? 'Todos' : f === 'expiring' ? 'Próx. caducidad' : 'Caducados'}
@@ -149,7 +149,6 @@ export default function Certificates() {
               <th>Alias</th>
               <th>Cliente</th>
               <th>Emisor</th>
-              <th>Válido desde</th>
               <th>Caduca</th>
               <th>Estado</th>
               <th>Origen</th>
@@ -159,7 +158,7 @@ export default function Certificates() {
           <tbody>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={9} style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: '2rem' }}>
+                <td colSpan={8} style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: '2rem' }}>
                   {search ? 'Sin resultados' : 'No hay certificados. Importa el primero.'}
                 </td>
               </tr>
@@ -178,24 +177,21 @@ export default function Certificates() {
                   />
                 </td>
                 <td>
-                  <div style={{ color: 'var(--color-text-primary)', fontWeight: 500, fontSize: '13px' }}>{c.alias}</div>
+                  <div style={{ color: 'var(--color-text-primary)', fontWeight: 500, fontSize: '14px' }}>{c.alias}</div>
                   {c.fingerprint && (
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-text-muted)' }}>
+                    <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: '12px', color: 'var(--color-text-muted)' }}>
                       {c.fingerprint.slice(0, 29)}...
                     </div>
                   )}
                 </td>
                 <td>
-                  <div style={{ fontSize: '13px' }}>{c.client_name || '—'}</div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--color-accent)' }}>{c.client_nif}</div>
+                  <div style={{ fontSize: '14px' }}>{c.client_name || '—'}</div>
+                  <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: '13px', color: 'var(--color-accent)' }}>{c.client_nif}</div>
                 </td>
-                <td style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+                <td style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
                   {c.issuer?.split(',')[0]?.replace('CN=', '') || '—'}
                 </td>
-                <td style={{ fontSize: '12px' }}>
-                  {c.valid_from ? format(parseISO(c.valid_from), 'dd/MM/yyyy', { locale: es }) : '—'}
-                </td>
-                <td style={{ fontSize: '12px' }}>
+                <td style={{ fontSize: '13px' }}>
                   {c.valid_to ? format(parseISO(c.valid_to), 'dd/MM/yyyy', { locale: es }) : '—'}
                 </td>
                 <td>{c.valid_to ? getStatusBadge(c.valid_to) : '—'}</td>
@@ -203,17 +199,17 @@ export default function Certificates() {
                   <span className="badge badge-pending">{c.source}</span>
                 </td>
                 <td>
-                  <div className="flex gap-1 justify-end">
+                  <div className="flex gap-1 justify-end whitespace-nowrap">
                     {getDaysLeft(c.valid_to) <= RENEWAL_THRESHOLD_DAYS && (
                       <button
                         className="btn-ghost"
                         style={{
-                          fontSize: '11px',
+                          fontSize: '13px',
                           color: getDaysLeft(c.valid_to) < 0
                             ? 'var(--color-danger)'
                             : getDaysLeft(c.valid_to) <= 30
-                            ? '#fb923c'
-                            : '#facc15',
+                            ? '#c8692e'
+                            : '#a87d0e',
                           fontWeight: 600,
                         }}
                         onClick={() => setRenewingCert({
@@ -231,15 +227,15 @@ export default function Certificates() {
                     )}
                     <button
                       className="btn-ghost"
-                      style={{ fontSize: '11px' }}
+                      style={{ fontSize: '13px' }}
                       title="Añadirlo de forma permanente al navegador / llavero de este equipo"
                       onClick={() => setInstalling(c)}
                     >
-                      Instalar en el navegador
+                      Instalar
                     </button>
                     <button
                       className="btn-ghost"
-                      style={{ fontSize: '11px', color: 'var(--color-danger)' }}
+                      style={{ fontSize: '13px', color: 'var(--color-danger)' }}
                       onClick={() => handleDelete(c.id, c.alias)}
                     >
                       Eliminar
@@ -255,22 +251,22 @@ export default function Certificates() {
       {/* Floating action bar */}
       {selected.size > 0 && (
         <div
-          className="fixed bottom-0 left-56 right-0 flex items-center justify-between px-8 py-3"
+          className="fixed bottom-0 left-60 right-0 flex items-center justify-between px-8 py-3"
           style={{
             background: 'var(--color-bg-secondary)',
             borderTop: '1px solid var(--color-accent)',
             zIndex: 40,
           }}
         >
-          <span style={{ fontSize: '13px', color: 'var(--color-text-secondary)' }}>
+          <span style={{ fontSize: '14px', color: 'var(--color-text-secondary)' }}>
             <span style={{ color: 'var(--color-accent)', fontWeight: 600 }}>{selected.size}</span>
             {' '}certificado{selected.size !== 1 ? 's' : ''} seleccionado{selected.size !== 1 ? 's' : ''}
           </span>
           <div className="flex gap-2">
-            <button className="btn-ghost" style={{ fontSize: '12px' }} onClick={() => setSelected(new Set())}>
+            <button className="btn-ghost" style={{ fontSize: '13px' }} onClick={() => setSelected(new Set())}>
               Deseleccionar
             </button>
-            <button className="btn-primary" style={{ fontSize: '12px' }} onClick={() => setShowBatch(true)}>
+            <button className="btn-primary" style={{ fontSize: '13px' }} onClick={() => setShowBatch(true)}>
               Acceder al portal con {selected.size} certificado{selected.size !== 1 ? 's' : ''} →
             </button>
           </div>

@@ -101,7 +101,7 @@ export default function ImportCertForm({ onClose, onImported }: Props) {
   const pendingCount = files.filter((f) => f.status === 'pending' || f.status === 'importing').length
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.75)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'var(--color-backdrop)' }}>
       <div className="card w-full max-w-2xl p-0" style={{ maxHeight: '90vh', display: 'flex', flexDirection: 'column' }}>
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b" style={{ borderColor: 'var(--color-border)' }}>
@@ -117,14 +117,14 @@ export default function ImportCertForm({ onClose, onImported }: Props) {
         {/* Body */}
         <div className="p-6 overflow-y-auto flex-1 space-y-5">
           {globalError && (
-            <div className="badge badge-critical p-3 w-full justify-center" style={{ fontSize: '12px' }}>
+            <div className="badge badge-critical p-3 w-full justify-center" style={{ fontSize: '13px' }}>
               {globalError}
             </div>
           )}
 
           {done && (
             <div className="p-4 border" style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg-secondary)' }}>
-              <div style={{ fontSize: '13px', color: 'var(--color-text-primary)' }}>
+              <div style={{ fontSize: '14px', color: 'var(--color-text-primary)' }}>
                 Importación completada: <span style={{ color: 'var(--color-accent)', fontWeight: 600 }}>{importedCount} correcto{importedCount !== 1 ? 's' : ''}</span>
                 {errorCount > 0 && (
                   <span style={{ color: 'var(--color-danger)' }}> · {errorCount} con error (revisa la contraseña y vuelve a intentarlo)</span>
@@ -141,7 +141,7 @@ export default function ImportCertForm({ onClose, onImported }: Props) {
               </label>
               <button
                 className="btn-secondary"
-                style={{ fontSize: '11px', padding: '0.3rem 0.8rem' }}
+                style={{ fontSize: '13px', padding: '0.3rem 0.8rem' }}
                 onClick={selectFiles}
                 disabled={loading}
               >
@@ -155,7 +155,7 @@ export default function ImportCertForm({ onClose, onImported }: Props) {
                 style={{
                   borderColor: 'var(--color-border)',
                   color: 'var(--color-text-muted)',
-                  fontSize: '13px',
+                  fontSize: '14px',
                   gap: '0.5rem',
                   borderRadius: '4px',
                 }}
@@ -163,7 +163,7 @@ export default function ImportCertForm({ onClose, onImported }: Props) {
               >
                 <div style={{ fontSize: '28px' }}>📁</div>
                 <div>Haz clic para seleccionar certificados</div>
-                <div style={{ fontSize: '11px' }}>Puedes seleccionar varios archivos a la vez</div>
+                <div style={{ fontSize: '13px' }}>Puedes seleccionar varios archivos a la vez</div>
               </div>
             ) : (
               <div className="space-y-2">
@@ -186,11 +186,11 @@ export default function ImportCertForm({ onClose, onImported }: Props) {
                        f.status === 'importing' ? '⏳' : '🔐'}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--color-text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--color-text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {f.name}
                       </div>
                       {f.errorMsg && (
-                        <div style={{ fontSize: '11px', color: 'var(--color-danger)', marginTop: '2px' }}>{f.errorMsg}</div>
+                        <div style={{ fontSize: '13px', color: 'var(--color-danger)', marginTop: '2px' }}>{f.errorMsg}</div>
                       )}
                     </div>
                     <input
@@ -200,12 +200,12 @@ export default function ImportCertForm({ onClose, onImported }: Props) {
                       onChange={(e) => updatePassword(f.path, e.target.value)}
                       placeholder="Contraseña del .p12"
                       disabled={loading || f.status === 'done'}
-                      style={{ maxWidth: '190px', fontSize: '12px' }}
+                      style={{ maxWidth: '190px', fontSize: '13px' }}
                     />
                     {!loading && f.status !== 'done' && (
                       <button
                         className="btn-ghost"
-                        style={{ fontSize: '11px', color: 'var(--color-danger)', flexShrink: 0 }}
+                        style={{ fontSize: '13px', color: 'var(--color-danger)', flexShrink: 0 }}
                         onClick={() => removeFile(f.path)}
                       >
                         ✕
@@ -233,7 +233,7 @@ export default function ImportCertForm({ onClose, onImported }: Props) {
                     <option key={c.id} value={c.id}>{c.name} ({c.nif_cif})</option>
                   ))}
                 </select>
-                <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '0.4rem' }}>
+                <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '0.4rem' }}>
                   Se aplicará a todos los certificados importados. Puedes asignarlo más tarde desde la ficha del cliente.
                 </div>
               </div>
@@ -248,7 +248,7 @@ export default function ImportCertForm({ onClose, onImported }: Props) {
                   placeholder="Clave de cifrado de certificados"
                   disabled={loading}
                 />
-                <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '0.4rem' }}>
+                <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '0.4rem' }}>
                   Todos los certificados se cifrarán con esta clave maestra.
                 </div>
               </div>
@@ -263,7 +263,7 @@ export default function ImportCertForm({ onClose, onImported }: Props) {
           </button>
           <div className="flex gap-2">
             {done && errorCount > 0 && pendingCount === 0 && (
-              <button className="btn-primary" style={{ fontSize: '12px' }} onClick={() => { onImported(); }}>
+              <button className="btn-primary" style={{ fontSize: '13px' }} onClick={() => { onImported(); }}>
                 Aceptar y cerrar
               </button>
             )}

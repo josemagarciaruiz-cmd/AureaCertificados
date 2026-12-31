@@ -48,7 +48,7 @@ export default function ProcedureForm({ model, modelName, category, portalUrl, o
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.75)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'var(--color-backdrop)' }}>
       <div className="card w-full max-w-xl p-0">
         <div className="flex items-center justify-between px-6 py-5 border-b" style={{ borderColor: 'var(--color-border)' }}>
           <div>

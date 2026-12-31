@@ -13,8 +13,8 @@ export default function Layout({ children, onLock }: LayoutProps) {
       <Sidebar />
       <div className="flex flex-col flex-1 min-w-0">
         <Topbar onLock={onLock} />
-        <main className="flex-1 overflow-auto p-6">
-          {children}
+        <main className="flex-1 overflow-auto px-8 pb-8 pt-2">
+          <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>
     </div>

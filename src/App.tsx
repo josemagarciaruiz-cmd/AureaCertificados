@@ -3,6 +3,7 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Layout from '@components/layout/Layout'
 import LockScreen from '@components/LockScreen'
 import { CertPickerProvider } from '@contexts/CertPickerContext'
+import { UpdateProvider } from '@contexts/UpdateContext'
 import Dashboard from '@pages/Dashboard'
 import Clients from '@pages/Clients'
 import Certificates from '@pages/Certificates'
@@ -49,6 +50,7 @@ export default function App() {
 
   return (
     <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <UpdateProvider>
       <CertPickerProvider>
       <Layout onLock={() => setLocked(true)}>
         <Routes>
@@ -67,6 +69,7 @@ export default function App() {
         </Routes>
       </Layout>
       </CertPickerProvider>
+      </UpdateProvider>
     </HashRouter>
   )
 }

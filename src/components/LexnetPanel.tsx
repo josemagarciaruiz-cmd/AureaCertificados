@@ -44,7 +44,7 @@ export default function LexnetPanel() {
           padding: '1.25rem 1.5rem',
           marginBottom: '1.5rem',
           borderLeft: `3px solid ${
-            daysSince === null ? 'var(--color-text-muted)' : overdue ? 'var(--color-danger)' : 'var(--color-ok, #34d399)'
+            daysSince === null ? 'var(--color-text-muted)' : overdue ? 'var(--color-danger)' : 'var(--color-ok, #2f9e74)'
           }`,
         }}
       >
@@ -52,8 +52,7 @@ export default function LexnetPanel() {
           <div style={{ flex: '1 1 340px' }}>
             <div
               style={{
-                fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em',
-                textTransform: 'uppercase', color: 'var(--color-text-muted)', marginBottom: '0.4rem',
+                fontVariantNumeric: 'tabular-nums', fontSize: '12px', color: 'var(--color-text-muted)', marginBottom: '0.4rem',
               }}
             >
               Última consulta
@@ -66,13 +65,13 @@ export default function LexnetPanel() {
             ) : (
               <div className="font-serif font-bold text-lg" style={{ color: 'var(--color-text-primary)', marginBottom: '0.4rem' }}>
                 {daysSince === 0 ? 'Hoy' : daysSince === 1 ? 'Ayer' : `Hace ${daysSince} días`}
-                <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--color-text-muted)', marginLeft: '0.5rem' }}>
+                <span style={{ fontSize: '13px', fontWeight: 400, color: 'var(--color-text-muted)', marginLeft: '0.5rem' }}>
                   · {lastAccess!.certificate_alias}
                 </span>
               </div>
             )}
 
-            <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', lineHeight: 1.6 }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', lineHeight: 1.6 }}>
               La comunicación se entiende notificada el <strong>día hábil siguiente</strong> al envío del juzgado
               (si se envía después de las 15:00, cuenta como enviada a primera hora del siguiente día hábil).
               Transcurridos <strong>{LEGAL_GRACE_DAYS} días</strong> sin acceder, se tiene por efectuada aunque no
@@ -80,19 +79,19 @@ export default function LexnetPanel() {
             </p>
 
             {overdue && (
-              <p style={{ fontSize: '11px', color: 'var(--color-danger)', fontFamily: 'var(--font-mono)', marginTop: '0.5rem' }}>
+              <p style={{ fontSize: '13px', color: 'var(--color-danger)', fontVariantNumeric: 'tabular-nums', marginTop: '0.5rem' }}>
                 ⚠ Han pasado más de {LEGAL_GRACE_DAYS} días desde la última consulta registrada.
               </p>
             )}
           </div>
 
           <div className="flex gap-2 flex-wrap" style={{ alignSelf: 'center' }}>
-            <button className="btn-primary" style={{ fontSize: '11px' }} onClick={() => setCertPicker(true)}>
+            <button className="btn-primary" style={{ fontSize: '13px' }} onClick={() => setCertPicker(true)}>
               Abrir LexNET con certificado →
             </button>
             <button
               className="btn-ghost"
-              style={{ fontSize: '11px' }}
+              style={{ fontSize: '13px' }}
               onClick={() => window.api.app.openExternal(LEXNET_URL)}
             >
               Abrir sin certificado →
@@ -103,16 +102,16 @@ export default function LexnetPanel() {
 
       {/* Aviso sobre certificado y Autofirma */}
       <div className="card" style={{ padding: '1rem 1.5rem', marginBottom: '1.5rem', background: 'var(--color-bg-secondary)' }}>
-        <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: '0.6rem' }}>
+        <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: '0.6rem' }}>
           LexNET es el buzón del <strong>profesional colegiado</strong>, no del cliente: se accede con el certificado
           del graduado social, abogado o procurador, y desde ahí se ven las notificaciones de todos sus procedimientos.
           No basta con tener certificado — el <strong>Colegio debe haber dado de alta ese NIF en LexNET</strong> con su rol.
         </p>
-        <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: '0.6rem' }}>
+        <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: '0.6rem' }}>
           Para <strong>firmar y presentar escritos</strong> hace falta tener <strong>Autofirma</strong> instalado en el
           equipo; ÁureaCert se lo cede al sistema operativo automáticamente cuando LexNET lo solicita.
         </p>
-        <p style={{ fontSize: '11px', color: 'var(--color-text-muted)', lineHeight: 1.6, fontFamily: 'var(--font-mono)' }}>
+        <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', lineHeight: 1.6, fontVariantNumeric: 'tabular-nums' }}>
           El graduado social actúa solo en la <strong>jurisdicción social</strong>. La{' '}
           <strong>papeleta de conciliación</strong> (SMAC/CMAC) y la reclamación administrativa previa no se presentan
           por LexNET: van por la sede autonómica de trabajo.
@@ -122,14 +121,14 @@ export default function LexnetPanel() {
       {/* Historial de accesos */}
       <div className="card p-0">
         <div className="px-5 py-3 border-b" style={{ borderColor: 'var(--color-border)' }}>
-          <div className="kicker" style={{ fontSize: '9px' }}>Historial</div>
+          <div className="kicker" style={{ fontSize: '12px' }}>Historial</div>
           <div className="font-serif font-bold" style={{ color: 'var(--color-text-primary)', fontSize: '15px' }}>
             Accesos a LexNET
           </div>
         </div>
 
         {history.length === 0 ? (
-          <div style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '13px' }}>
+          <div style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '14px' }}>
             Todavía no se ha abierto LexNET desde ÁureaCert.
           </div>
         ) : (
@@ -144,13 +143,13 @@ export default function LexnetPanel() {
             <tbody>
               {history.map((h) => (
                 <tr key={h.id}>
-                  <td style={{ fontSize: '12px', fontFamily: 'var(--font-mono)', color: 'var(--color-text-muted)' }}>
+                  <td style={{ fontSize: '13px', fontVariantNumeric: 'tabular-nums', color: 'var(--color-text-muted)' }}>
                     {format(parseISO(h.timestamp), "d MMM yyyy · HH:mm", { locale: es })}
                   </td>
-                  <td style={{ fontSize: '13px', color: 'var(--color-text-primary)', fontWeight: 500 }}>
+                  <td style={{ fontSize: '14px', color: 'var(--color-text-primary)', fontWeight: 500 }}>
                     {h.certificate_alias}
                   </td>
-                  <td style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+                  <td style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
                     {h.client_name ?? '—'}
                   </td>
                 </tr>

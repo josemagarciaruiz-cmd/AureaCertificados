@@ -43,11 +43,11 @@ export const AEAT_MODELS: AeatModel[] = [
 ]
 
 export const AEAT_CATEGORIES = [
-  { id: 'censos', label: 'Censos y registro', color: '#a78bfa' },
-  { id: 'irpf', label: 'IRPF', color: '#60a5fa' },
-  { id: 'retenciones', label: 'Retenciones', color: '#34d399' },
-  { id: 'iva', label: 'IVA', color: '#a78bfa' },
-  { id: 'sociedades', label: 'Impuesto de Sociedades', color: '#fb923c' },
-  { id: 'informativas', label: 'Declaraciones informativas', color: '#f472b6' },
+  { id: 'censos', label: 'Censos y registro', color: '#8568c9' },
+  { id: 'irpf', label: 'IRPF', color: '#3b7dd8' },
+  { id: 'retenciones', label: 'Retenciones', color: '#2f9e74' },
+  { id: 'iva', label: 'IVA', color: '#8568c9' },
+  { id: 'sociedades', label: 'Impuesto de Sociedades', color: '#c8692e' },
+  { id: 'informativas', label: 'Declaraciones informativas', color: '#c05a8b' },
   { id: 'otros', label: 'Otros', color: '#71717a' },
 ]

@@ -23,7 +23,7 @@ interface Certificate {
   valid_to: string
 }
 
-const PALETTE = ['#d4a853', '#60a5fa', '#34d399', '#f472b6', '#fb923c', '#a78bfa', '#facc15', '#06b6d4']
+const PALETTE = ['#c96442', '#3b7dd8', '#2f9e74', '#c05a8b', '#c8692e', '#8568c9', '#a87d0e', '#17899f']
 
 // React-based confirmation modal — avoids window.confirm() which creates a native OS
 // dialog that steals focus from the Electron window on Windows, causing keyboard
@@ -38,7 +38,7 @@ function ConfirmModal({
   onCancel: () => void
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.8)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'var(--color-backdrop)' }}>
       <div className="card w-full max-w-sm p-0">
         <div style={{ padding: '1.5rem' }}>
           <p style={{ fontSize: '14px', color: 'var(--color-text-primary)', marginBottom: '1.5rem', lineHeight: 1.6 }}>
@@ -74,7 +74,7 @@ function ShortcutFormModal({
   const [name, setName] = useState(shortcut?.name ?? '')
   const [url, setUrl] = useState(shortcut?.url ?? '')
   const [certId, setCertId] = useState<string>(shortcut?.certificate_id ? String(shortcut.certificate_id) : '')
-  const [color, setColor] = useState(shortcut?.color ?? '#d4a853')
+  const [color, setColor] = useState(shortcut?.color ?? '#c96442')
   const [notes, setNotes] = useState(shortcut?.notes ?? '')
   const [error, setError] = useState('')
 
@@ -103,7 +103,7 @@ function ShortcutFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.8)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'var(--color-backdrop)' }}>
       <div className="card w-full max-w-lg p-0">
         <div className="flex items-center justify-between px-6 py-5 border-b" style={{ borderColor: 'var(--color-border)' }}>
           <div>
@@ -134,7 +134,7 @@ function ShortcutFormModal({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://sede.agenciatributaria.gob.es/..."
-              style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}
+              style={{ fontVariantNumeric: 'tabular-nums', fontSize: '13px' }}
             />
           </div>
 
@@ -153,7 +153,7 @@ function ShortcutFormModal({
               ))}
             </select>
             {certId && (
-              <p style={{ fontSize: '11px', color: 'var(--color-accent)', marginTop: '0.3rem', fontFamily: 'var(--font-mono)' }}>
+              <p style={{ fontSize: '13px', color: 'var(--color-accent)', marginTop: '0.3rem', fontVariantNumeric: 'tabular-nums' }}>
                 ⚡ Al pulsar se pedirá la contraseña maestra y se abrirá la web con este certificado cargado.
               </p>
             )}
@@ -187,7 +187,7 @@ function ShortcutFormModal({
           </div>
 
           {error && (
-            <p style={{ fontSize: '11px', color: 'var(--color-danger)', marginBottom: '1rem', fontFamily: 'var(--font-mono)' }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-danger)', marginBottom: '1rem', fontVariantNumeric: 'tabular-nums' }}>
               {error}
             </p>
           )}
@@ -236,7 +236,7 @@ function LaunchModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.8)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'var(--color-backdrop)' }}>
       <div className="card w-full max-w-sm p-0">
         <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: 'var(--color-border)', borderLeft: `3px solid ${shortcut.color}` }}>
           <div>
@@ -245,7 +245,7 @@ function LaunchModal({
               {shortcut.name}
             </h2>
             {shortcut.cert_alias && (
-              <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
+              <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
                 Certificado: <span style={{ color: 'var(--color-accent)' }}>{shortcut.cert_alias}</span>
                 {shortcut.client_name && <span> · {shortcut.client_name}</span>}
               </div>
@@ -256,12 +256,12 @@ function LaunchModal({
 
         <div style={{ padding: '1.25rem' }}>
           {done ? (
-            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', textAlign: 'center', padding: '0.5rem 0' }}>
+            <p style={{ fontSize: '14px', color: 'var(--color-text-muted)', textAlign: 'center', padding: '0.5rem 0' }}>
               ✓ Ventana abierta con el certificado.
             </p>
           ) : (
             <>
-              <div style={{ marginBottom: '0.75rem', fontSize: '11px', color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)', wordBreak: 'break-all' }}>
+              <div style={{ marginBottom: '0.75rem', fontSize: '13px', color: 'var(--color-text-muted)', fontVariantNumeric: 'tabular-nums', wordBreak: 'break-all' }}>
                 {shortcut.url}
               </div>
               <label className="field-label">Contraseña maestra</label>
@@ -275,7 +275,7 @@ function LaunchModal({
                 onKeyDown={(e) => { if (e.key === 'Enter') handleLaunch() }}
               />
               {error && (
-                <p style={{ fontSize: '11px', color: 'var(--color-danger)', marginTop: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                <p style={{ fontSize: '13px', color: 'var(--color-danger)', marginTop: '0.4rem', fontVariantNumeric: 'tabular-nums' }}>
                   {error}
                 </p>
               )}
@@ -356,7 +356,7 @@ export default function AccesosDirectos() {
         <div>
           <div className="kicker mb-1">Accesos directos</div>
           <div className="divider-gold-thin mb-3" style={{ width: '40px' }} />
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>
             {shortcuts.length === 0
               ? 'Crea accesos directos a las sedes electrónicas con el certificado ya cargado.'
               : `${shortcuts.length} acceso${shortcuts.length !== 1 ? 's' : ''} configurado${shortcuts.length !== 1 ? 's' : ''}`}
@@ -379,7 +379,7 @@ export default function AccesosDirectos() {
           <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '0.5rem' }}>
             Sin accesos directos todavía
           </div>
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', maxWidth: '400px', lineHeight: 1.6 }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)', maxWidth: '400px', lineHeight: 1.6 }}>
             Crea un acceso directo para ir a cualquier sede electrónica con un certificado ya preseleccionado —
             sin tener que buscarlo cada vez.
           </p>
@@ -402,34 +402,34 @@ export default function AccesosDirectos() {
               <div style={{ padding: '0.9rem 0.9rem 0.6rem' }}>
                 <div className="flex items-start justify-between gap-2">
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-text-primary)', lineHeight: 1.3 }}>
+                    <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-text-primary)', lineHeight: 1.3 }}>
                       {sc.name}
                     </div>
                     {sc.notes && (
-                      <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px', lineHeight: 1.4 }}>
+                      <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '2px', lineHeight: 1.4 }}>
                         {sc.notes}
                       </div>
                     )}
                     <div
                       style={{
-                        fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '4px',
-                        fontFamily: 'var(--font-mono)', wordBreak: 'break-all', lineHeight: 1.3,
+                        fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '4px',
+                        fontVariantNumeric: 'tabular-nums', wordBreak: 'break-all', lineHeight: 1.3,
                       }}
                     >
                       {sc.url.replace(/^https?:\/\//, '').slice(0, 50)}{sc.url.length > 58 ? '…' : ''}
                     </div>
                     {sc.cert_alias ? (
-                      <div style={{ fontSize: '10px', color: sc.color, marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+                      <div style={{ fontSize: '12px', color: sc.color, marginTop: '4px', fontVariantNumeric: 'tabular-nums' }}>
                         ⚡ {sc.cert_alias}
                         {sc.client_name && <span style={{ color: 'var(--color-text-muted)' }}> · {sc.client_name}</span>}
                       </div>
                     ) : (
-                      <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '4px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '4px' }}>
                         Sin certificado — abre en navegador
                       </div>
                     )}
                     {sc.use_count > 0 && (
-                      <div style={{ fontSize: '9px', color: 'var(--color-text-muted)', marginTop: '3px', fontFamily: 'var(--font-mono)' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '3px', fontVariantNumeric: 'tabular-nums' }}>
                         {sc.use_count} uso{sc.use_count !== 1 ? 's' : ''}
                       </div>
                     )}
@@ -443,14 +443,14 @@ export default function AccesosDirectos() {
               >
                 <button
                   className="btn-primary"
-                  style={{ fontSize: '10px', flex: 1, justifyContent: 'center', padding: '0.45rem 0.5rem' }}
+                  style={{ fontSize: '12px', flex: 1, justifyContent: 'center', padding: '0.45rem 0.5rem' }}
                   onClick={() => handleClick(sc)}
                 >
                   Abrir →
                 </button>
                 <button
                   className="btn-ghost"
-                  style={{ fontSize: '10px', padding: '0.45rem 0.6rem' }}
+                  style={{ fontSize: '12px', padding: '0.45rem 0.6rem' }}
                   title="Editar"
                   onClick={() => { setEditing(sc); setShowForm(true) }}
                 >
@@ -458,7 +458,7 @@ export default function AccesosDirectos() {
                 </button>
                 <button
                   className="btn-ghost"
-                  style={{ fontSize: '10px', padding: '0.45rem 0.6rem', color: 'var(--color-danger)' }}
+                  style={{ fontSize: '12px', padding: '0.45rem 0.6rem', color: 'var(--color-danger)' }}
                   title="Eliminar"
                   onClick={() => handleDelete(sc)}
                 >
@@ -473,7 +473,7 @@ export default function AccesosDirectos() {
             className="card flex items-center justify-center"
             style={{
               minHeight: '120px', borderStyle: 'dashed', cursor: 'pointer',
-              color: 'var(--color-text-muted)', fontSize: '13px',
+              color: 'var(--color-text-muted)', fontSize: '14px',
             }}
             onClick={() => { setEditing(null); setShowForm(true) }}
           >

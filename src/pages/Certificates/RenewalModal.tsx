@@ -133,8 +133,8 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
   const expiryColor = expired
     ? 'var(--color-danger)'
     : urgent
-    ? '#fb923c'
-    : '#facc15'
+    ? '#c8692e'
+    : '#a87d0e'
 
   const handleLaunchRenewal = async () => {
     if (!masterPassword.trim()) { setError('Introduce la contraseña maestra.'); return }
@@ -155,7 +155,7 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.82)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'var(--color-backdrop)' }}>
       <div className="card w-full max-w-lg p-0">
 
         {/* Header */}
@@ -171,8 +171,8 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
               {cert.alias}
             </h2>
             {cert.client_name && (
-              <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-                {cert.client_name}{cert.client_nif && <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-accent)', marginLeft: '0.5rem' }}>{cert.client_nif}</span>}
+              <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
+                {cert.client_name}{cert.client_nif && <span style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--color-accent)', marginLeft: '0.5rem' }}>{cert.client_nif}</span>}
               </div>
             )}
           </div>
@@ -188,7 +188,7 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
               padding: '0.75rem 1rem',
               background: 'var(--color-bg-secondary)',
               border: `1px solid ${expiryColor}40`,
-              fontSize: '13px',
+              fontSize: '14px',
             }}
           >
             <span style={{ fontSize: '1.2rem' }}>{expired ? '🔴' : urgent ? '🟠' : '🟡'}</span>
@@ -197,10 +197,10 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
 
           {/* Issuer info */}
           <div className="mb-4">
-            <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginBottom: '2px', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginBottom: '2px', fontVariantNumeric: 'tabular-nums', }}>
               Tipo detectado
             </div>
-            <div style={{ fontSize: '13px', color: 'var(--color-text-primary)', fontWeight: 600 }}>
+            <div style={{ fontSize: '14px', color: 'var(--color-text-primary)', fontWeight: 600 }}>
               {info.label}
             </div>
           </div>
@@ -208,7 +208,7 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
           {/* Expired path */}
           {expired && (
             <div style={{
-              padding: '1rem', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-danger)', marginBottom: '1rem', fontSize: '13px', lineHeight: 1.6,
+              padding: '1rem', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-danger)', marginBottom: '1rem', fontSize: '14px', lineHeight: 1.6,
             }}>
               <div style={{ fontWeight: 600, color: 'var(--color-danger)', marginBottom: '0.5rem' }}>
                 ⚠ El certificado ya ha caducado — no es posible renovarlo online.
@@ -220,7 +220,7 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
               <div className="flex gap-2" style={{ marginTop: '1rem' }}>
                 <button
                   className="btn-secondary"
-                  style={{ fontSize: '12px' }}
+                  style={{ fontSize: '13px' }}
                   onClick={() => window.api.app.openExternal(
                     info.type === 'fnmt-pf'
                       ? 'https://www.sede.fnmt.gob.es/certificados/persona-fisica/obtener-certificado-software'
@@ -229,7 +229,7 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
                 >
                   Solicitar certificado nuevo →
                 </button>
-                <button className="btn-primary" style={{ fontSize: '12px' }} onClick={onImport}>
+                <button className="btn-primary" style={{ fontSize: '13px' }} onClick={onImport}>
                   Importar nuevo .p12 →
                 </button>
               </div>
@@ -243,7 +243,7 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
                 padding: '0.85rem 1rem',
                 background: 'var(--color-bg-secondary)',
                 border: '1px solid var(--color-border)',
-                fontSize: '12px',
+                fontSize: '13px',
                 color: 'var(--color-text-secondary)',
                 lineHeight: 1.7,
                 marginBottom: '1.25rem',
@@ -253,7 +253,7 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
 
               {info.canRenewOnline ? (
                 <div style={{ marginBottom: '0.75rem' }}>
-                  <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginBottom: '0.75rem' }}>
+                  <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginBottom: '0.75rem' }}>
                     La aplicación abrirá la sede de la FNMT con este certificado ya cargado, de modo que la FNMT identificará
                     al titular automáticamente sin tener que buscarlo manualmente.
                   </p>
@@ -269,12 +269,12 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
                 </div>
               ) : (
                 <div style={{ marginBottom: '0.75rem' }}>
-                  <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginBottom: '1rem', lineHeight: 1.6 }}>
+                  <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginBottom: '1rem', lineHeight: 1.6 }}>
                     Este tipo de certificado puede requerir presencia física o acreditación especial. Puedes iniciar el trámite
                     igualmente online para verificar si es posible en tu caso concreto.
                   </div>
                   <div className="flex justify-end gap-2">
-                    <button className="btn-ghost" style={{ fontSize: '12px' }}
+                    <button className="btn-ghost" style={{ fontSize: '13px' }}
                       onClick={() => window.api.app.openExternal(info.renewalUrl || 'https://www.sede.fnmt.gob.es/')}>
                       Abrir en navegador externo →
                     </button>
@@ -292,7 +292,7 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
           {!expired && step === 'launch' && (
             <>
               <div style={{ marginBottom: '1rem' }}>
-                <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)', wordBreak: 'break-all', marginBottom: '0.75rem' }}>
+                <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', fontVariantNumeric: 'tabular-nums', wordBreak: 'break-all', marginBottom: '0.75rem' }}>
                   → {info.renewalUrl}
                 </div>
                 <label className="field-label">Contraseña maestra</label>
@@ -306,7 +306,7 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
                   onKeyDown={(e) => { if (e.key === 'Enter') handleLaunchRenewal() }}
                 />
                 {error && (
-                  <p style={{ fontSize: '11px', color: 'var(--color-danger)', marginTop: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+                  <p style={{ fontSize: '13px', color: 'var(--color-danger)', marginTop: '0.4rem', fontVariantNumeric: 'tabular-nums' }}>
                     {error}
                   </p>
                 )}
@@ -329,12 +329,12 @@ export default function RenewalModal({ cert, onClose, onImport }: Props) {
             <div>
               <div style={{
                 padding: '1rem', background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)',
-                marginBottom: '1.25rem', fontSize: '13px', lineHeight: 1.7,
+                marginBottom: '1.25rem', fontSize: '14px', lineHeight: 1.7,
               }}>
                 <div style={{ fontWeight: 600, color: 'var(--color-accent)', marginBottom: '0.5rem' }}>
                   ✓ Sede abierta con el certificado precargado.
                 </div>
-                <ol style={{ paddingLeft: '1.1rem', margin: 0, color: 'var(--color-text-secondary)', fontSize: '12px' }}>
+                <ol style={{ paddingLeft: '1.1rem', margin: 0, color: 'var(--color-text-secondary)', fontSize: '13px' }}>
                   <li style={{ marginBottom: '0.35rem' }}>Sigue los pasos en la ventana de la FNMT que acaba de abrirse.</li>
                   <li style={{ marginBottom: '0.35rem' }}>La FNMT enviará un código a tu correo electrónico registrado.</li>
                   <li style={{ marginBottom: '0.35rem' }}>Con el código, podrás descargar el nuevo certificado (.p12 o .pfx).</li>

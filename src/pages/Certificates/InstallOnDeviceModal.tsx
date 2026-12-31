@@ -54,7 +54,7 @@ export default function InstallOnDeviceModal({ cert, onClose }: Props) {
             autoFocus
           />
         )}
-        {error && <p className="mb-3" style={{ fontSize: '13px', color: 'var(--color-danger)' }}>{error}</p>}
+        {error && <p className="mb-3" style={{ fontSize: '14px', color: 'var(--color-danger)' }}>{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-secondary" onClick={onClose}>
             {message ? 'Cerrar' : 'Cancelar'}

@@ -104,7 +104,7 @@ export default function CertPickerModal({ tramiteName, portalUrl, filterClientId
   const validFiltered = filtered.filter((c) => getDaysLeft(c.valid_to) >= 0)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.75)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'var(--color-backdrop)' }}>
       <div className="card w-full max-w-xl p-0" style={{ maxHeight: '88vh', display: 'flex', flexDirection: 'column' }}>
 
         {/* Header */}
@@ -136,7 +136,7 @@ export default function CertPickerModal({ tramiteName, portalUrl, filterClientId
             onChange={(e) => { setMasterPassword(e.target.value); setError('') }}
           />
           {error && (
-            <p style={{ fontSize: '11px', color: 'var(--color-danger)', marginTop: '0.4rem', fontFamily: 'var(--font-mono)' }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-danger)', marginTop: '0.4rem', fontVariantNumeric: 'tabular-nums' }}>
               {error}
             </p>
           )}
@@ -155,7 +155,7 @@ export default function CertPickerModal({ tramiteName, portalUrl, filterClientId
               onChange={toggleAll}
               style={{ cursor: 'pointer' }}
             />
-            <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+            <span style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
               Seleccionar todos ({validFiltered.length})
             </span>
           </div>
@@ -164,7 +164,7 @@ export default function CertPickerModal({ tramiteName, portalUrl, filterClientId
         {/* Cert list */}
         <div style={{ overflowY: 'auto', flex: 1, padding: '0.5rem 0.75rem' }}>
           {filtered.length === 0 && (
-            <p style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: '2rem', fontSize: '13px' }}>
+            <p style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: '2rem', fontSize: '14px' }}>
               {certs.length === 0 ? 'No hay certificados importados.' : 'Sin resultados.'}
             </p>
           )}
@@ -195,13 +195,13 @@ export default function CertPickerModal({ tramiteName, portalUrl, filterClientId
                   style={{ cursor: expired ? 'not-allowed' : 'pointer', flexShrink: 0 }}
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-text-primary)' }}>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-text-primary)' }}>
                     {c.alias}
                   </div>
-                  <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
+                  <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
                     {c.client_name || '—'}
                     {c.client_nif && (
-                      <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-accent)', marginLeft: '0.5rem' }}>
+                      <span style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--color-accent)', marginLeft: '0.5rem' }}>
                         {c.client_nif}
                       </span>
                     )}
@@ -209,11 +209,11 @@ export default function CertPickerModal({ tramiteName, portalUrl, filterClientId
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
                   {expired ? (
-                    <span className="badge badge-critical" style={{ fontSize: '9px' }}>Caducado</span>
+                    <span className="badge badge-critical" style={{ fontSize: '12px' }}>Caducado</span>
                   ) : days <= 60 ? (
-                    <span className="badge badge-warning" style={{ fontSize: '9px' }}>{days}d</span>
+                    <span className="badge badge-warning" style={{ fontSize: '12px' }}>{days}d</span>
                   ) : (
-                    <span className="badge badge-ok" style={{ fontSize: '9px' }}>{days}d</span>
+                    <span className="badge badge-ok" style={{ fontSize: '12px' }}>{days}d</span>
                   )}
                 </div>
               </button>
@@ -224,15 +224,15 @@ export default function CertPickerModal({ tramiteName, portalUrl, filterClientId
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t" style={{ borderColor: 'var(--color-border)', flexShrink: 0 }}>
           {done ? (
-            <p style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
               ✓ {progress} ventana{progress !== 1 ? 's' : ''} abiertas con el certificado seleccionado.
             </p>
           ) : launching ? (
-            <p style={{ fontSize: '12px', color: 'var(--color-accent)' }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-accent)' }}>
               Abriendo {progress}/{selected.size}...
             </p>
           ) : (
-            <p style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
               {selected.size > 0
                 ? `${selected.size} certificado${selected.size !== 1 ? 's' : ''} seleccionado${selected.size !== 1 ? 's' : ''}`
                 : 'Selecciona uno o varios certificados'}

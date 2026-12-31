@@ -58,7 +58,7 @@ export default function ClientForm({ client, onClose, onSaved }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.75)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'var(--color-backdrop)' }}>
       <div className="card w-full max-w-2xl p-0" style={{ maxHeight: '90vh', overflow: 'auto' }}>
         <div className="flex items-center justify-between px-6 py-5 border-b" style={{ borderColor: 'var(--color-border)' }}>
           <div>
@@ -72,7 +72,7 @@ export default function ClientForm({ client, onClose, onSaved }: Props) {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {error && (
-            <div className="badge badge-critical p-3 w-full justify-center" style={{ fontSize: '12px' }}>
+            <div className="badge badge-critical p-3 w-full justify-center" style={{ fontSize: '13px' }}>
               {error}
             </div>
           )}

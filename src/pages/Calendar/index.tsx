@@ -44,20 +44,20 @@ interface Locations {
 const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 
 const CATEGORY_COLORS: Record<string, string> = {
-  irpf: '#60a5fa',
-  iva: '#a78bfa',
-  sociedades: '#fb923c',
-  retenciones: '#34d399',
-  informativas: '#f472b6',
-  ss: '#facc15',
+  irpf: '#3b7dd8',
+  iva: '#8568c9',
+  sociedades: '#c8692e',
+  retenciones: '#2f9e74',
+  informativas: '#c05a8b',
+  ss: '#a87d0e',
   otros: '#71717a',
 }
 
 const FESTIVO_COLORS: Record<Festivo['ambito'], string> = {
-  nacional: '#e05a5a',
-  autonomico: '#e0a34a',
-  insular: '#4aa3e0',
-  local: '#8b5cf6',
+  nacional: '#d14343',
+  autonomico: '#b7791f',
+  insular: '#3b7dd8',
+  local: '#8568c9',
 }
 
 const FESTIVO_LABELS: Record<Festivo['ambito'], string> = {
@@ -72,7 +72,7 @@ const inputStyle: CSSProperties = {
   border: '1px solid var(--color-border)',
   color: 'var(--color-text-primary)',
   padding: '0.4rem 0.6rem',
-  fontSize: '12px',
+  fontSize: '13px',
   borderRadius: '2px',
 }
 
@@ -216,7 +216,7 @@ export default function Calendar() {
         <div>
           <div className="kicker mb-1">Plazos oficiales</div>
           <div className="divider-gold-thin mb-3" style={{ width: '40px' }} />
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>
             {deadlines.length} plazos · {festivos.length} festivos · Calendario {year}
           </p>
         </div>
@@ -233,7 +233,7 @@ export default function Calendar() {
       </div>
 
       {importMsg && (
-        <div className={`badge ${importMsg.startsWith('✓') ? 'badge-ok' : 'badge-critical'} mb-4 p-3`} style={{ fontSize: '12px' }}>
+        <div className={`badge ${importMsg.startsWith('✓') ? 'badge-ok' : 'badge-critical'} mb-4 p-3`} style={{ fontSize: '13px' }}>
           {importMsg}
         </div>
       )}
@@ -241,13 +241,13 @@ export default function Calendar() {
       {/* Calendario laboral (festivos) */}
       <div className="card p-4 mb-5" style={{ borderColor: FESTIVO_COLORS.nacional, borderLeft: `2px solid ${FESTIVO_COLORS.nacional}` }}>
         <div className="flex items-center justify-between">
-          <div className="kicker" style={{ fontSize: '9px' }}>Calendario laboral · Festivos</div>
-          <button className="btn-ghost" style={{ fontSize: '11px' }} onClick={() => setShowFestConfig(v => !v)}>
+          <div className="kicker" style={{ fontSize: '12px' }}>Calendario laboral · Festivos</div>
+          <button className="btn-ghost" style={{ fontSize: '13px' }} onClick={() => setShowFestConfig(v => !v)}>
             {showFestConfig ? 'Ocultar configuración ▲' : 'Configurar ubicación ▼'}
           </button>
         </div>
 
-        <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '0.4rem' }}>
+        <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginTop: '0.4rem' }}>
           {ccaa
             ? <>Ubicación: <strong>{locations.ccaa.find(c => c.code === ccaa)?.name ?? ccaa}</strong>
                 {ccaa === 'CN' && isla && <> · <strong>{locations.islas.find(i => i.code === isla)?.name ?? isla}</strong></>}
@@ -257,7 +257,7 @@ export default function Calendar() {
         </p>
 
         {festMsg && (
-          <div className={`badge ${festMsg.startsWith('✓') ? 'badge-ok' : 'badge-critical'} mt-3`} style={{ fontSize: '11px', padding: '0.4rem 0.6rem' }}>
+          <div className={`badge ${festMsg.startsWith('✓') ? 'badge-ok' : 'badge-critical'} mt-3`} style={{ fontSize: '13px', padding: '0.4rem 0.6rem' }}>
             {festMsg}
           </div>
         )}
@@ -266,7 +266,7 @@ export default function Calendar() {
           <div className="mt-4" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {/* Ubicación */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'flex-end' }}>
-              <label style={{ fontSize: '11px', color: 'var(--color-text-muted)', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+              <label style={{ fontSize: '13px', color: 'var(--color-text-muted)', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
                 Comunidad autónoma
                 <select style={{ ...inputStyle, minWidth: '200px' }} value={ccaa} onChange={(e) => { setCcaa(e.target.value); if (e.target.value !== 'CN') setIsla('') }}>
                   <option value="">— Selecciona —</option>
@@ -275,7 +275,7 @@ export default function Calendar() {
               </label>
 
               {ccaa === 'CN' && (
-                <label style={{ fontSize: '11px', color: 'var(--color-text-muted)', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                <label style={{ fontSize: '13px', color: 'var(--color-text-muted)', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
                   Isla
                   <select style={{ ...inputStyle, minWidth: '160px' }} value={isla} onChange={(e) => setIsla(e.target.value)}>
                     <option value="">— Selecciona —</option>
@@ -284,7 +284,7 @@ export default function Calendar() {
                 </label>
               )}
 
-              <label style={{ fontSize: '11px', color: 'var(--color-text-muted)', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+              <label style={{ fontSize: '13px', color: 'var(--color-text-muted)', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
                 Municipio (para festivos locales)
                 <input style={{ ...inputStyle, minWidth: '180px' }} value={municipio} placeholder="Ej. Arrecife" onChange={(e) => setMunicipio(e.target.value)} />
               </label>
@@ -297,7 +297,7 @@ export default function Calendar() {
 
             {/* Alta de festivos locales */}
             <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '0.75rem' }}>
-              <div className="kicker mb-2" style={{ fontSize: '9px' }}>Festivos locales (2 por municipio — se introducen a mano)</div>
+              <div className="kicker mb-2" style={{ fontSize: '12px' }}>Festivos locales (2 por municipio — se introducen a mano)</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
                 <input type="date" style={inputStyle} value={localFecha} min={`${year}-01-01`} max={`${year}-12-31`} onChange={(e) => setLocalFecha(e.target.value)} />
                 <input style={{ ...inputStyle, minWidth: '220px' }} value={localNombre} placeholder="Nombre del festivo local" onChange={(e) => setLocalNombre(e.target.value)} />
@@ -306,7 +306,7 @@ export default function Calendar() {
             </div>
 
             {/* Leyenda + descarga */}
-            <p style={{ fontSize: '11px', color: 'var(--color-text-muted)', lineHeight: 1.7 }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', lineHeight: 1.7 }}>
               Datos oficiales: nacionales y autonómicos según la Resolución de la Dirección General de Trabajo (BOE); insulares de Canarias según el Decreto del Gobierno de Canarias.
               Los <strong>locales</strong> se publican en el boletín provincial de cada municipio y se añaden a mano.
             </p>
@@ -317,15 +317,15 @@ export default function Calendar() {
       {/* Calendarios importados */}
       {importedCalendars.length > 0 && (
         <div className="card p-4 mb-5">
-          <div className="kicker mb-3" style={{ fontSize: '9px' }}>Calendarios importados manualmente</div>
+          <div className="kicker mb-3" style={{ fontSize: '12px' }}>Calendarios importados manualmente</div>
           <div className="flex flex-wrap gap-3">
             {importedCalendars.map((ic) => (
-              <div key={ic.id} className="flex items-center gap-2 p-2 border" style={{ borderColor: 'var(--color-border)', fontSize: '12px' }}>
+              <div key={ic.id} className="flex items-center gap-2 p-2 border" style={{ borderColor: 'var(--color-border)', fontSize: '13px' }}>
                 <span style={{ color: 'var(--color-accent)' }}>{ic.name}</span>
-                <span style={{ color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)', fontSize: '10px' }}>
+                <span style={{ color: 'var(--color-text-muted)', fontVariantNumeric: 'tabular-nums', fontSize: '12px' }}>
                   {ic.events_count} eventos · {new Date(ic.imported_at).toLocaleDateString('es-ES')}
                 </span>
-                <button onClick={() => handleDeleteCalendar(ic.id)} style={{ color: 'var(--color-danger)', fontSize: '11px', background: 'none', border: 'none', cursor: 'pointer' }}>
+                <button onClick={() => handleDeleteCalendar(ic.id)} style={{ color: 'var(--color-danger)', fontSize: '13px', background: 'none', border: 'none', cursor: 'pointer' }}>
                   ✕
                 </button>
               </div>
@@ -336,9 +336,9 @@ export default function Calendar() {
 
       {/* Instrucción importación */}
       <div className="card p-4 mb-5" style={{ borderColor: 'var(--color-accent)', borderLeft: '2px solid var(--color-accent)' }}>
-        <div className="kicker mb-1" style={{ fontSize: '9px' }}>Cómo actualizar el calendario fiscal cada año</div>
-        <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', lineHeight: 1.7 }}>
-          1. Ve a <span style={{ color: 'var(--color-accent)', fontFamily: 'var(--font-mono)' }}>sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/icalendar.html</span><br />
+        <div className="kicker mb-1" style={{ fontSize: '12px' }}>Cómo actualizar el calendario fiscal cada año</div>
+        <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', lineHeight: 1.7 }}>
+          1. Ve a <span style={{ color: 'var(--color-accent)', fontVariantNumeric: 'tabular-nums' }}>sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente/icalendar.html</span><br />
           2. Descarga el archivo <strong>.ics</strong> del año correspondiente<br />
           3. Usa el botón <strong>↑ Importar .ics AEAT</strong> de arriba para cargarlo en la aplicación
         </p>
@@ -357,7 +357,7 @@ export default function Calendar() {
           <button
             key={c.id}
             className={activeCategory === c.id ? 'btn-primary' : 'btn-secondary'}
-            style={{ padding: '0.4rem 0.75rem', fontSize: '10px' }}
+            style={{ padding: '0.4rem 0.75rem', fontSize: '12px' }}
             onClick={() => setActiveCategory(c.id)}
           >
             {c.label}
@@ -366,7 +366,7 @@ export default function Calendar() {
 
         <button
           className={activeMonth === null ? 'btn-primary' : 'btn-secondary'}
-          style={{ padding: '0.4rem 0.75rem', fontSize: '10px', marginLeft: 'auto' }}
+          style={{ padding: '0.4rem 0.75rem', fontSize: '12px', marginLeft: 'auto' }}
           onClick={() => setActiveMonth(null)}
         >
           Todo el año
@@ -401,12 +401,12 @@ export default function Calendar() {
                     <div key={`f-${f.id}`} className="flex items-center gap-3 px-4 py-2">
                       <div className="w-1 h-6" style={{ background: FESTIVO_COLORS[f.ambito], flexShrink: 0 }} />
                       <div className="flex-1 min-w-0">
-                        <div style={{ fontSize: '12px', color: 'var(--color-text-primary)', fontWeight: 500 }}>
-                          <span style={{ color: FESTIVO_COLORS[f.ambito], fontSize: '10px', marginRight: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{FESTIVO_LABELS[f.ambito]}</span>
+                        <div style={{ fontSize: '13px', color: 'var(--color-text-primary)', fontWeight: 500 }}>
+                          <span style={{ color: FESTIVO_COLORS[f.ambito], fontSize: '12px', marginRight: '0.4rem', }}>{FESTIVO_LABELS[f.ambito]}</span>
                           {f.nombre}
                         </div>
                       </div>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: '12px', color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>
                         {format(parseISO(f.fecha), 'd MMM', { locale: es })}
                       </div>
                     </div>
@@ -415,19 +415,19 @@ export default function Calendar() {
                     <div key={d.id} className="flex items-center gap-3 px-4 py-2">
                       <div className="w-1 h-6" style={{ background: CATEGORY_COLORS[d.category] ?? '#71717a', flexShrink: 0 }} />
                       <div className="flex-1 min-w-0">
-                        <div style={{ fontSize: '12px', color: 'var(--color-text-primary)', fontWeight: 500 }}>
-                          {d.model_number && <span style={{ color: 'var(--color-accent)', fontFamily: 'var(--font-mono)', fontSize: '11px', marginRight: '0.4rem' }}>M-{d.model_number}</span>}
+                        <div style={{ fontSize: '13px', color: 'var(--color-text-primary)', fontWeight: 500 }}>
+                          {d.model_number && <span style={{ color: 'var(--color-accent)', fontVariantNumeric: 'tabular-nums', fontSize: '13px', marginRight: '0.4rem' }}>M-{d.model_number}</span>}
                           {d.name.length > 50 ? d.name.substring(0, 50) + '...' : d.name}
                         </div>
                       </div>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: '12px', color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>
                         {format(parseISO(d.due_date), 'd MMM', { locale: es })}
                       </div>
                     </div>
                   ))}
                   {items.length > 4 && (
                     <div className="px-4 py-2 text-center">
-                      <button className="btn-ghost" style={{ fontSize: '11px' }} onClick={() => setActiveMonth(month)}>
+                      <button className="btn-ghost" style={{ fontSize: '13px' }} onClick={() => setActiveMonth(month)}>
                         Ver {items.length - 4} más →
                       </button>
                     </div>
@@ -449,20 +449,20 @@ export default function Calendar() {
           {/* Festivos del mes */}
           {(festByMonth[activeMonth] ?? []).length > 0 && (
             <div className="card p-0 mb-4">
-              <div className="px-4 py-2 border-b kicker" style={{ borderColor: 'var(--color-border)', fontSize: '9px' }}>Festivos</div>
+              <div className="px-4 py-2 border-b kicker" style={{ borderColor: 'var(--color-border)', fontSize: '12px' }}>Festivos</div>
               <div className="divide-y" style={{ borderColor: 'var(--color-border)' }}>
                 {(festByMonth[activeMonth] ?? []).map((f) => (
                   <div key={f.id} className="flex items-center gap-3 px-4 py-2">
                     <div className="w-1 h-6" style={{ background: FESTIVO_COLORS[f.ambito], flexShrink: 0 }} />
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: FESTIVO_COLORS[f.ambito], whiteSpace: 'nowrap', minWidth: '150px' }}>
+                    <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: '13px', color: FESTIVO_COLORS[f.ambito], whiteSpace: 'nowrap', minWidth: '150px' }}>
                       {format(parseISO(f.fecha), "EEEE, d 'de' MMMM", { locale: es })}
                     </div>
-                    <div style={{ flex: 1, color: 'var(--color-text-primary)', fontWeight: 500, fontSize: '13px' }}>{f.nombre}</div>
+                    <div style={{ flex: 1, color: 'var(--color-text-primary)', fontWeight: 500, fontSize: '14px' }}>{f.nombre}</div>
                     <span className="badge" style={{ color: FESTIVO_COLORS[f.ambito], borderColor: `${FESTIVO_COLORS[f.ambito]}40`, background: `${FESTIVO_COLORS[f.ambito]}10` }}>
                       {FESTIVO_LABELS[f.ambito]}
                     </span>
                     {f.source === 'manual' && (
-                      <button onClick={() => handleDeleteFestivo(f.id)} style={{ color: 'var(--color-danger)', fontSize: '11px', background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
+                      <button onClick={() => handleDeleteFestivo(f.id)} style={{ color: 'var(--color-danger)', fontSize: '13px', background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
                     )}
                   </div>
                 ))}
@@ -485,23 +485,23 @@ export default function Calendar() {
               <tbody>
                 {(byMonth[activeMonth] ?? []).map((d) => (
                   <tr key={d.id}>
-                    <td style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', whiteSpace: 'nowrap', color: 'var(--color-accent)' }}>
+                    <td style={{ fontVariantNumeric: 'tabular-nums', fontSize: '13px', whiteSpace: 'nowrap', color: 'var(--color-accent)' }}>
                       {format(parseISO(d.due_date), "EEEE, d 'de' MMMM", { locale: es })}
                     </td>
                     <td>
                       {d.model_number && (
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 700, color: 'var(--color-accent)' }}>
+                        <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: '14px', fontWeight: 700, color: 'var(--color-accent)' }}>
                           {d.model_number}
                         </span>
                       )}
                     </td>
-                    <td style={{ color: 'var(--color-text-primary)', fontWeight: 500, fontSize: '13px' }}>{d.name}</td>
+                    <td style={{ color: 'var(--color-text-primary)', fontWeight: 500, fontSize: '14px' }}>{d.name}</td>
                     <td>
                       <span className="badge" style={{ color: CATEGORY_COLORS[d.category], borderColor: `${CATEGORY_COLORS[d.category]}40`, background: `${CATEGORY_COLORS[d.category]}10` }}>
                         {d.category}
                       </span>
                     </td>
-                    <td style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>{d.period || '—'}</td>
+                    <td style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>{d.period || '—'}</td>
                     <td>
                       <span className={`badge ${d.source === 'ics_import' ? 'badge-accent' : 'badge-pending'}`}>
                         {d.source === 'ics_import' ? 'Importado' : 'Integrado'}

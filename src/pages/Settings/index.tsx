@@ -1,3 +1,4 @@
+import AppearanceCard from '@components/AppearanceCard'
 import { useEffect, useRef, useState } from 'react'
 
 interface SettingsMap {
@@ -111,7 +112,7 @@ export default function Settings() {
         <div>
           <div className="kicker mb-1">Preferencias</div>
           <div className="divider-gold-thin mb-3" style={{ width: '40px' }} />
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>
             Configuración general de la aplicación
           </p>
         </div>
@@ -120,12 +121,14 @@ export default function Settings() {
         </button>
       </div>
 
+      <AppearanceCard />
+
       <div className="flex gap-1 mb-6">
         {TABS.map((t) => (
           <button
             key={t.id}
             className={activeTab === t.id ? 'btn-primary' : 'btn-secondary'}
-            style={{ padding: '0.5rem 0.85rem', fontSize: '10px' }}
+            style={{ padding: '0.5rem 0.85rem', fontSize: '12px' }}
             onClick={() => setActiveTab(t.id)}
           >
             {t.label}
@@ -136,7 +139,7 @@ export default function Settings() {
       {activeTab === 'despacho' && (
         <div className="card p-6 space-y-5 max-w-2xl">
           <div>
-            <div className="kicker mb-3" style={{ fontSize: '9px' }}>Datos del despacho</div>
+            <div className="kicker mb-3" style={{ fontSize: '12px' }}>Datos del despacho</div>
             <div className="space-y-4">
               <div>
                 <label className="field-label">Nombre del despacho</label>
@@ -155,7 +158,7 @@ export default function Settings() {
                     value={settings.despacho_nif ?? ''}
                     onChange={(e) => set('despacho_nif', e.target.value)}
                     placeholder="B12345678"
-                    style={{ fontFamily: 'var(--font-mono)' }}
+                    style={{ fontVariantNumeric: 'tabular-nums' }}
                   />
                 </div>
                 <div>
@@ -196,8 +199,8 @@ export default function Settings() {
       {activeTab === 'smtp' && (
         <div className="card p-6 space-y-5 max-w-2xl">
           <div>
-            <div className="kicker mb-3" style={{ fontSize: '9px' }}>Servidor de correo saliente</div>
-            <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginBottom: '1rem', lineHeight: 1.7 }}>
+            <div className="kicker mb-3" style={{ fontSize: '12px' }}>Servidor de correo saliente</div>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginBottom: '1rem', lineHeight: 1.7 }}>
               Configura un servidor SMTP para que la aplicación pueda enviar alertas de vencimiento de trámites y certificados.
             </p>
             <div className="space-y-4">
@@ -209,7 +212,7 @@ export default function Settings() {
                     value={settings.smtp_host ?? ''}
                     onChange={(e) => set('smtp_host', e.target.value)}
                     placeholder="smtp.gmail.com"
-                    style={{ fontFamily: 'var(--font-mono)' }}
+                    style={{ fontVariantNumeric: 'tabular-nums' }}
                   />
                 </div>
                 <div>
@@ -219,7 +222,7 @@ export default function Settings() {
                     value={settings.smtp_port ?? ''}
                     onChange={(e) => set('smtp_port', e.target.value)}
                     placeholder="587"
-                    style={{ fontFamily: 'var(--font-mono)' }}
+                    style={{ fontVariantNumeric: 'tabular-nums' }}
                   />
                 </div>
               </div>
@@ -249,7 +252,7 @@ export default function Settings() {
       {activeTab === 'security' && (
         <div className="space-y-4 max-w-2xl">
           <div className="card p-6 space-y-4">
-            <div className="kicker mb-1" style={{ fontSize: '9px' }}>Alertas de vencimiento</div>
+            <div className="kicker mb-1" style={{ fontSize: '12px' }}>Alertas de vencimiento</div>
             <div>
               <label className="field-label">Días de antelación para alertar (certificados y trámites)</label>
               <input
@@ -261,14 +264,14 @@ export default function Settings() {
                 onChange={(e) => set('cert_alert_days', e.target.value)}
                 style={{ width: '120px' }}
               />
-              <p style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '0.4rem' }}>
+              <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '0.4rem' }}>
                 Se usará como valor por defecto al crear nuevos trámites
               </p>
             </div>
           </div>
 
           <div className="card p-6 space-y-5">
-            <div className="kicker mb-1" style={{ fontSize: '9px' }}>Bloqueo de sesión</div>
+            <div className="kicker mb-1" style={{ fontSize: '12px' }}>Bloqueo de sesión</div>
 
             <div>
               <label className="field-label">Tiempo de inactividad antes de bloquear</label>
@@ -291,7 +294,7 @@ export default function Settings() {
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <label className="field-label" style={{ margin: 0 }}>Contraseña de bloqueo</label>
-                  <p style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '0.2rem' }}>
+                  <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '0.2rem' }}>
                     {hasLockPassword ? '✓ Contraseña configurada' : 'Sin contraseña — cualquiera puede desbloquear'}
                   </p>
                 </div>
@@ -299,15 +302,15 @@ export default function Settings() {
                   <div className="flex gap-2">
                     {hasLockPassword ? (
                       <>
-                        <button className="btn-secondary" style={{ fontSize: '11px' }} onClick={() => { setLockPwdMode('change'); setTimeout(() => lockPwdRef.current?.focus(), 50) }}>
+                        <button className="btn-secondary" style={{ fontSize: '13px' }} onClick={() => { setLockPwdMode('change'); setTimeout(() => lockPwdRef.current?.focus(), 50) }}>
                           Cambiar
                         </button>
-                        <button className="btn-ghost" style={{ fontSize: '11px', color: 'var(--color-danger, #ef4444)' }} onClick={() => { setLockPwdMode('remove'); setTimeout(() => lockPwdRef.current?.focus(), 50) }}>
+                        <button className="btn-ghost" style={{ fontSize: '13px', color: 'var(--color-danger, #d14343)' }} onClick={() => { setLockPwdMode('remove'); setTimeout(() => lockPwdRef.current?.focus(), 50) }}>
                           Eliminar
                         </button>
                       </>
                     ) : (
-                      <button className="btn-secondary" style={{ fontSize: '11px' }} onClick={() => { setLockPwdMode('set'); setTimeout(() => lockPwdRef.current?.focus(), 50) }}>
+                      <button className="btn-secondary" style={{ fontSize: '13px' }} onClick={() => { setLockPwdMode('set'); setTimeout(() => lockPwdRef.current?.focus(), 50) }}>
                         Establecer contraseña
                       </button>
                     )}
@@ -318,7 +321,7 @@ export default function Settings() {
               {lockPwdMode !== 'idle' && (
                 <div className="space-y-3" style={{ background: 'var(--color-bg-secondary)', padding: '1rem', marginTop: '0.5rem' }}>
                   {lockPwdOk && (
-                    <p style={{ fontSize: '12px', color: 'var(--color-success, #34d399)' }}>
+                    <p style={{ fontSize: '13px', color: 'var(--color-success, #2f9e74)' }}>
                       ✓ {lockPwdMode === 'remove' ? 'Contraseña eliminada' : 'Contraseña guardada'}
                     </p>
                   )}
@@ -364,13 +367,13 @@ export default function Settings() {
                     </>
                   )}
                   {lockPwdError && (
-                    <p style={{ fontSize: '12px', color: 'var(--color-danger, #ef4444)' }}>{lockPwdError}</p>
+                    <p style={{ fontSize: '13px', color: 'var(--color-danger, #d14343)' }}>{lockPwdError}</p>
                   )}
                   <div className="flex gap-2 justify-end">
-                    <button className="btn-ghost" style={{ fontSize: '11px' }} onClick={resetLockPwd}>Cancelar</button>
+                    <button className="btn-ghost" style={{ fontSize: '13px' }} onClick={resetLockPwd}>Cancelar</button>
                     <button
                       className={lockPwdMode === 'remove' ? 'btn-ghost' : 'btn-primary'}
-                      style={{ fontSize: '11px', ...(lockPwdMode === 'remove' ? { color: 'var(--color-danger, #ef4444)' } : {}) }}
+                      style={{ fontSize: '13px', ...(lockPwdMode === 'remove' ? { color: 'var(--color-danger, #d14343)' } : {}) }}
                       onClick={handleSetLockPassword}
                     >
                       {lockPwdMode === 'set' ? 'Guardar contraseña' : lockPwdMode === 'change' ? 'Cambiar contraseña' : 'Confirmar eliminación'}
@@ -382,8 +385,8 @@ export default function Settings() {
           </div>
 
           <div className="card p-6">
-            <div className="kicker mb-2" style={{ fontSize: '9px' }}>Almacén del sistema operativo</div>
-            <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', lineHeight: 1.8, marginBottom: '1rem' }}>
+            <div className="kicker mb-2" style={{ fontSize: '12px' }}>Almacén del sistema operativo</div>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', lineHeight: 1.8, marginBottom: '1rem' }}>
               Los certificados que ya tienes en tu navegador o llavero no se tocan nunca. Si al abrir un trámite el certificado no está en el equipo,
               ÁureaCert lo añade temporalmente y lo retira al cerrar la ventana. Si la app se cerró de golpe puede quedar alguno: este botón quita
               únicamente los que añadió ÁureaCert.
@@ -391,7 +394,7 @@ export default function Settings() {
             <div className="flex items-center gap-3 flex-wrap">
               <button
                 className="btn-secondary"
-                style={{ fontSize: '11px' }}
+                style={{ fontSize: '13px' }}
                 disabled={cleaningCache}
                 onClick={handleCleanCache}
               >
@@ -399,9 +402,9 @@ export default function Settings() {
               </button>
               {cleanCacheMsg && (
                 <span style={{
-                  fontSize: '11px',
-                  color: cleanCacheMsg.startsWith('✓') ? 'var(--color-success, #34d399)' : 'var(--color-danger, #ef4444)',
-                  fontFamily: 'var(--font-mono)',
+                  fontSize: '13px',
+                  color: cleanCacheMsg.startsWith('✓') ? 'var(--color-success, #2f9e74)' : 'var(--color-danger, #d14343)',
+                  fontVariantNumeric: 'tabular-nums',
                 }}>
                   {cleanCacheMsg}
                 </span>
@@ -410,11 +413,11 @@ export default function Settings() {
           </div>
 
           <div className="card p-6" style={{ borderColor: 'var(--color-accent)', borderLeft: '2px solid var(--color-accent)' }}>
-            <div className="kicker mb-2" style={{ fontSize: '9px' }}>Seguridad de certificados</div>
-            <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', lineHeight: 1.8 }}>
+            <div className="kicker mb-2" style={{ fontSize: '12px' }}>Seguridad de certificados</div>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', lineHeight: 1.8 }}>
               Los certificados digitales se cifran con <strong>AES-256-GCM</strong> usando una clave derivada de tu contraseña maestra mediante PBKDF2.<br />
               La contraseña maestra <strong>nunca se almacena</strong> — se solicita cada vez que se accede a un certificado.<br />
-              Los datos cifrados se guardan en <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-accent)', fontSize: '11px' }}>aurea.db</span> dentro del directorio de usuario de la aplicación.
+              Los datos cifrados se guardan en <span style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--color-accent)', fontSize: '13px' }}>aurea.db</span> dentro del directorio de usuario de la aplicación.
             </p>
           </div>
         </div>

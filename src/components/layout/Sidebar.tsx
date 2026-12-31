@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useCertPicker } from '@contexts/CertPickerContext'
+import { useUpdate } from '@contexts/UpdateContext'
+import UpdateButton from '@components/UpdateButton'
 
 const nav = [
   {
@@ -32,6 +34,7 @@ const nav = [
 
 export default function Sidebar() {
   const { openCertPicker } = useCertPicker()
+  const { info } = useUpdate()
   // Versión real de la app: Electron la lee de package.json en desarrollo y de los
   // metadatos del paquete instalado en producción, así que se actualiza sola en cada
   // release sin tener que tocar este archivo.
@@ -43,93 +46,51 @@ export default function Sidebar() {
       .catch(() => setVersion(''))
   }, [])
 
+  const isMac = navigator.userAgent.includes('Macintosh')
+
   return (
-    <aside
-      className="w-56 flex-shrink-0 flex flex-col border-r"
-      style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg-secondary)' }}
-    >
-      {/* Logo */}
-      <div className="px-5 py-6 border-b" style={{ borderColor: 'var(--color-border)' }}>
-        <div className="eyebrow mb-1" style={{ fontSize: '9px', letterSpacing: '0.3em' }}>
-          Familia Áurea
-        </div>
-        <div
-          className="font-serif font-bold text-xl"
-          style={{ color: 'var(--color-text-primary)', lineHeight: 1.1 }}
-        >
-          Áurea
-          <span style={{ color: 'var(--color-accent)' }}>Cert</span>
+    <aside className="sidebar w-60 flex-shrink-0 flex flex-col">
+      {/* Marca: en macOS deja hueco a los botones de la ventana */}
+      <div className={`drag-region px-5 pb-4 ${isMac ? 'pt-11' : 'pt-5'}`}>
+        <div className="font-serif text-xl" style={{ color: 'var(--color-text-primary)' }}>
+          Áurea<span style={{ color: 'var(--color-accent)' }}>Cert</span>
         </div>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3">
+      <nav className="flex-1 overflow-y-auto px-3 pb-3">
         {nav.map((group) => (
-          <div key={group.group} className="mb-5">
-            <div
-              className="px-2 mb-2"
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '9px',
-                letterSpacing: '0.3em',
-                textTransform: 'uppercase',
-                color: 'var(--color-text-muted)',
-              }}
-            >
-              {group.group}
-            </div>
+          <div key={group.group} className="mb-4">
+            <div className="nav-group">{group.group}</div>
             {group.items.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 mb-0.5 text-sm transition-all ${
-                    isActive
-                      ? 'text-accent border-l-2'
-                      : 'text-text-secondary hover:text-text-primary border-l-2 border-transparent'
-                  }`
-                }
-                style={({ isActive }) => ({
-                  borderLeftColor: isActive ? 'var(--color-accent)' : 'transparent',
-                  background: isActive ? 'var(--color-accent-dim)' : 'transparent',
-                  color: isActive ? 'var(--color-accent)' : 'var(--color-text-secondary)',
-                })}
+                className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
               >
-                <item.icon size={16} />
-                <span style={{ fontSize: '13px', fontWeight: 500 }}>{item.label}</span>
+                <item.icon size={17} />
+                <span>{item.label}</span>
               </NavLink>
             ))}
             {group.group === 'Trámites' && (
               <button
-                className="flex items-center gap-3 px-3 py-2.5 mb-0.5 w-full border-l-2 border-transparent transition-all"
-                style={{ color: 'var(--color-text-secondary)', background: 'transparent', textAlign: 'left' }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--color-text-primary)')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--color-text-secondary)')}
+                className="nav-item w-full text-left"
                 onClick={() => openCertPicker('DEHU — Notificaciones electrónicas', 'https://dehu.redsara.es/')}
               >
-                <IconDEHU size={16} />
-                <span style={{ fontSize: '13px', fontWeight: 500 }}>DEHU</span>
-                <span style={{ fontSize: '9px', color: 'var(--color-text-muted)', marginLeft: 'auto' }}>↗</span>
+                <IconDEHU size={17} />
+                <span>DEHU</span>
+                <span style={{ marginLeft: 'auto', color: 'var(--color-text-muted)' }}>↗</span>
               </button>
             )}
           </div>
         ))}
       </nav>
 
-      {/* Footer */}
-      <div
-        className="px-5 py-4 border-t"
-        style={{ borderColor: 'var(--color-border)' }}
-      >
-        <div
-          title={version ? `Versión instalada: ${version}` : 'Leyendo versión...'}
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '10px',
-            color: 'var(--color-text-muted)',
-          }}
-        >
-          {version ? `v${version}` : '—'}
+      {/* Versión instalada y actualización */}
+      <div className="px-3 py-3" style={{ borderTop: '1px solid var(--color-border)' }}>
+        <UpdateButton />
+        <div className="hint px-2" title={version ? `Versión instalada: ${version}` : 'Leyendo versión...'}>
+          Versión {version || '—'}{info && !info.available ? ' · al día' : ''}
         </div>
       </div>
     </aside>

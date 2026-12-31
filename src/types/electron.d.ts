@@ -3,7 +3,13 @@ export {}
 declare global {
   interface Window {
     api: {
+      updates: {
+        check: () => Promise<{ current: string; latest: string; available: boolean; installable: boolean; pageUrl: string }>
+        install: () => Promise<{ step: 'installing' | 'drag' }>
+        onProgress: (callback: (percent: number) => void) => () => void
+      }
       app: {
+        quit: () => Promise<void>
         getVersion: () => Promise<string>
         openExternal: (url: string) => Promise<void>
       }

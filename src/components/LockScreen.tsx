@@ -40,7 +40,7 @@ export default function LockScreen({ onUnlock }: Props) {
       style={{ background: 'var(--color-bg-primary)', zIndex: 100 }}
     >
       <div style={{ width: '100%', maxWidth: '360px', textAlign: 'center' }}>
-        <div style={{ fontSize: '10px', letterSpacing: '0.25em', color: 'var(--color-text-muted)', marginBottom: '0.5rem' }}>
+        <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginBottom: '0.5rem' }}>
           FAMILIA ÁUREA
         </div>
         <h1 className="font-serif" style={{ fontSize: '2.5rem', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '0.25rem' }}>
@@ -49,12 +49,12 @@ export default function LockScreen({ onUnlock }: Props) {
         <div className="divider-gold-thin" style={{ width: '40px', margin: '1rem auto 2.5rem' }} />
 
         {hasPassword === null && (
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>Cargando...</p>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>Cargando...</p>
         )}
 
         {hasPassword === true && (
           <form onSubmit={handleSubmit} className="space-y-3">
-            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginBottom: '1.25rem' }}>
+            <p style={{ fontSize: '14px', color: 'var(--color-text-muted)', marginBottom: '1.25rem' }}>
               Sesión bloqueada. Introduce tu contraseña para continuar.
             </p>
             <input
@@ -68,7 +68,7 @@ export default function LockScreen({ onUnlock }: Props) {
               autoComplete="off"
             />
             {error && (
-              <p style={{ fontSize: '12px', color: 'var(--color-danger, #ef4444)' }}>{error}</p>
+              <p style={{ fontSize: '13px', color: 'var(--color-danger, #d14343)' }}>{error}</p>
             )}
             <button type="submit" className="btn-primary" style={{ width: '100%' }} disabled={loading || !password}>
               {loading ? 'Verificando...' : 'Desbloquear'}
@@ -78,10 +78,10 @@ export default function LockScreen({ onUnlock }: Props) {
 
         {hasPassword === false && (
           <div className="space-y-3">
-            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginBottom: '1.25rem' }}>
+            <p style={{ fontSize: '14px', color: 'var(--color-text-muted)', marginBottom: '1.25rem' }}>
               Sesión bloqueada.
             </p>
-            <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginBottom: '1rem' }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginBottom: '1rem' }}>
               No hay contraseña configurada. Ve a Configuración → Seguridad para establecer una.
             </p>
             <button className="btn-primary" style={{ width: '100%' }} onClick={onUnlock}>

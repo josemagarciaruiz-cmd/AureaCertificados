@@ -86,7 +86,7 @@ export default function BatchPortalModal({ certs, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.75)' }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'var(--color-backdrop)' }}>
       <div className="card w-full max-w-2xl p-0" style={{ maxHeight: '88vh', display: 'flex', flexDirection: 'column' }}>
 
         {/* Header */}
@@ -102,12 +102,12 @@ export default function BatchPortalModal({ certs, onClose }: Props) {
 
         {/* Certs summary */}
         <div style={{ padding: '0.875rem 1.5rem', flexShrink: 0, borderBottom: '1px solid var(--color-border)' }}>
-          <div className="kicker mb-2" style={{ fontSize: '9px' }}>
+          <div className="kicker mb-2" style={{ fontSize: '12px' }}>
             Se abrirá una ventana por cada certificado seleccionado
           </div>
           <div className="flex flex-wrap gap-2">
             {certs.map((c) => (
-              <span key={c.id} className="badge badge-pending" style={{ fontSize: '11px' }}>
+              <span key={c.id} className="badge badge-pending" style={{ fontSize: '13px' }}>
                 {c.alias}{c.client_name ? ` · ${c.client_name}` : ''}
               </span>
             ))}
@@ -128,7 +128,7 @@ export default function BatchPortalModal({ certs, onClose }: Props) {
         {/* Tramite list */}
         <div style={{ overflowY: 'auto', flex: 1, padding: '0 1rem 0.5rem' }}>
           {filtered.length === 0 && search && (
-            <p style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: '1.5rem', fontSize: '13px' }}>
+            <p style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: '1.5rem', fontSize: '14px' }}>
               Sin resultados para "{search}"
             </p>
           )}
@@ -146,16 +146,16 @@ export default function BatchPortalModal({ certs, onClose }: Props) {
                 onClick={() => handleSelect(t, i)}
               >
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--color-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 500, color: 'var(--color-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {t.label}
                   </div>
-                  <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '1px' }}>
-                    <span style={{ color: 'var(--color-accent)', fontFamily: 'var(--font-mono)', marginRight: '0.5rem' }}>{t.group}</span>
+                  <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '1px' }}>
+                    <span style={{ color: 'var(--color-accent)', fontVariantNumeric: 'tabular-nums', marginRight: '0.5rem' }}>{t.group}</span>
                     {t.sublabel}
                   </div>
                 </div>
                 {isSelected && (
-                  <span style={{ fontSize: '12px', color: 'var(--color-accent)', flexShrink: 0, marginLeft: '0.75rem' }}>✓</span>
+                  <span style={{ fontSize: '13px', color: 'var(--color-accent)', flexShrink: 0, marginLeft: '0.75rem' }}>✓</span>
                 )}
               </button>
             )
@@ -164,7 +164,7 @@ export default function BatchPortalModal({ certs, onClose }: Props) {
 
         {/* Custom URL */}
         <div style={{ padding: '0.75rem 1.5rem', flexShrink: 0, borderTop: '1px solid var(--color-border)' }}>
-          <div className="kicker mb-1" style={{ fontSize: '9px', color: 'var(--color-text-muted)' }}>
+          <div className="kicker mb-1" style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
             O introduce una URL directamente
           </div>
           <input
@@ -172,7 +172,7 @@ export default function BatchPortalModal({ certs, onClose }: Props) {
             placeholder="https://..."
             value={customUrl}
             onChange={(e) => { setCustomUrl(e.target.value); setSelectedUrl(null); setSelectedLabel('') }}
-            style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}
+            style={{ fontVariantNumeric: 'tabular-nums', fontSize: '13px' }}
           />
         </div>
 
@@ -185,18 +185,18 @@ export default function BatchPortalModal({ certs, onClose }: Props) {
               value={masterPassword}
               onChange={(e) => { setMasterPassword(e.target.value); setError('') }}
             />
-            {error && <p style={{ fontSize: '13px', color: 'var(--color-danger)', marginTop: '0.4rem' }}>{error}</p>}
+            {error && <p style={{ fontSize: '14px', color: 'var(--color-danger)', marginTop: '0.4rem' }}>{error}</p>}
           </div>
         )}
 
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t" style={{ borderColor: 'var(--color-border)', flexShrink: 0 }}>
           {done ? (
-            <p style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
               ✓ {certs.length} ventana{certs.length !== 1 ? 's' : ''} abiertas. El certificado debería seleccionarse automáticamente si el portal lo solicita.
             </p>
           ) : (
-            <p style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
               {effectiveUrl
                 ? `Portal: ${effectiveUrl.replace('https://', '').split('/')[0]}`
                 : 'Selecciona un trámite o introduce una URL'}

@@ -51,8 +51,8 @@ export const JUSTICIA_TRAMITES: JusticiaTramite[] = [
 
 export const JUSTICIA_BLOCKS = [
   { id: 'lexnet', label: 'LexNET', color: '#c084fc' },
-  { id: 'territorial', label: 'Sistemas autonómicos', color: '#34d399' },
-  { id: 'sede', label: 'Sedes electrónicas', color: '#60a5fa' },
-  { id: 'consultas', label: 'Consultas y citas', color: '#fb923c' },
-  { id: 'pagos', label: 'Tasas y consignaciones', color: '#facc15' },
+  { id: 'territorial', label: 'Sistemas autonómicos', color: '#2f9e74' },
+  { id: 'sede', label: 'Sedes electrónicas', color: '#3b7dd8' },
+  { id: 'consultas', label: 'Consultas y citas', color: '#c8692e' },
+  { id: 'pagos', label: 'Tasas y consignaciones', color: '#a87d0e' },
 ]

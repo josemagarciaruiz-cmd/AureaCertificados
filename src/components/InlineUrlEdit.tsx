@@ -26,7 +26,7 @@ export default function InlineUrlEdit({ id, defaultUrl, isOverridden, onSave, on
       <button
         title={isOverridden ? 'URL personalizada — click para editar' : 'Editar URL'}
         style={{
-          fontSize: '11px',
+          fontSize: '13px',
           color: isOverridden ? 'var(--color-accent)' : 'var(--color-text-muted)',
           background: 'none', border: 'none', cursor: 'pointer', padding: '0 2px',
         }}
@@ -43,7 +43,7 @@ export default function InlineUrlEdit({ id, defaultUrl, isOverridden, onSave, on
         className="field-input"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        style={{ fontSize: '11px', fontFamily: 'var(--font-mono)' }}
+        style={{ fontSize: '13px', fontVariantNumeric: 'tabular-nums' }}
         autoFocus
         onKeyDown={(e) => {
           if (e.key === 'Enter') handleSave()
@@ -51,19 +51,19 @@ export default function InlineUrlEdit({ id, defaultUrl, isOverridden, onSave, on
         }}
       />
       <div style={{ display: 'flex', gap: '4px' }}>
-        <button className="btn-primary" style={{ fontSize: '9px', padding: '2px 8px' }} onClick={handleSave}>
+        <button className="btn-primary" style={{ fontSize: '12px', padding: '2px 8px' }} onClick={handleSave}>
           Guardar
         </button>
         {isOverridden && (
           <button
             className="btn-ghost"
-            style={{ fontSize: '9px', padding: '2px 8px', color: 'var(--color-danger)' }}
+            style={{ fontSize: '12px', padding: '2px 8px', color: 'var(--color-danger)' }}
             onClick={() => { onReset(id); setOpen(false) }}
           >
             Restablecer
           </button>
         )}
-        <button className="btn-ghost" style={{ fontSize: '9px', padding: '2px 8px' }} onClick={() => setOpen(false)}>
+        <button className="btn-ghost" style={{ fontSize: '12px', padding: '2px 8px' }} onClick={() => setOpen(false)}>
           Cancelar
         </button>
       </div>

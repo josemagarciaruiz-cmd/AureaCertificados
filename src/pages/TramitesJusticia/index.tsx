@@ -34,7 +34,7 @@ export default function TramitesJusticia() {
         <div>
           <div className="kicker mb-1">Administración de Justicia</div>
           <div className="divider-gold-thin mb-3" style={{ width: '40px' }} />
-          <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>
             {JUSTICIA_TRAMITES.length} accesos disponibles · LexNET + Sede Judicial + sistemas autonómicos
           </p>
         </div>
@@ -50,8 +50,7 @@ export default function TramitesJusticia() {
             <div style={{ flex: '1 1 340px' }}>
               <div
                 style={{
-                  fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.25em',
-                  textTransform: 'uppercase', color: blockColor.lexnet, marginBottom: '0.35rem',
+                  fontVariantNumeric: 'tabular-nums', fontSize: '12px', color: blockColor.lexnet, marginBottom: '0.35rem',
                 }}
               >
                 Buzón judicial
@@ -59,25 +58,25 @@ export default function TramitesJusticia() {
               <div className="font-serif font-bold text-lg" style={{ color: 'var(--color-text-primary)', marginBottom: '0.4rem' }}>
                 LexNET
               </div>
-              <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: '0.35rem' }}>
+              <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', lineHeight: 1.6, marginBottom: '0.35rem' }}>
                 Notificaciones, citaciones y emplazamientos de los juzgados. Los graduados sociales colegiados acceden
                 a la jurisdicción social para demandas, papeletas de conciliación y recursos.
               </p>
-              <p style={{ fontSize: '11px', color: 'var(--color-warning)', lineHeight: 1.5, fontFamily: 'var(--font-mono)' }}>
+              <p style={{ fontSize: '13px', color: 'var(--color-warning)', lineHeight: 1.5, fontVariantNumeric: 'tabular-nums' }}>
                 ⚠ Requiere certificado de colegiado. Firmar y presentar escritos necesita Autofirma instalado en el equipo.
               </p>
             </div>
             <div className="flex gap-2 flex-wrap" style={{ alignSelf: 'center' }}>
               <button
                 className="btn-primary"
-                style={{ fontSize: '11px' }}
+                style={{ fontSize: '13px' }}
                 onClick={() => setCertPicker(lexnet)}
               >
                 Abrir con certificado →
               </button>
               <button
                 className="btn-ghost"
-                style={{ fontSize: '11px' }}
+                style={{ fontSize: '13px' }}
                 onClick={() => window.api.app.openExternal(getUrl(lexnet.id, lexnet.portal_url))}
               >
                 Abrir sin certificado →
@@ -98,7 +97,7 @@ export default function TramitesJusticia() {
         <div className="flex flex-wrap gap-1">
           <button
             className={activeBlock === 'all' ? 'btn-primary' : 'btn-secondary'}
-            style={{ padding: '0.5rem 0.85rem', fontSize: '10px' }}
+            style={{ padding: '0.5rem 0.85rem', fontSize: '12px' }}
             onClick={() => setActiveBlock('all')}
           >
             Todos
@@ -107,7 +106,7 @@ export default function TramitesJusticia() {
             <button
               key={b.id}
               className={activeBlock === b.id ? 'btn-primary' : 'btn-secondary'}
-              style={{ padding: '0.5rem 0.85rem', fontSize: '10px' }}
+              style={{ padding: '0.5rem 0.85rem', fontSize: '12px' }}
               onClick={() => setActiveBlock(b.id)}
             >
               {b.label}
@@ -139,10 +138,10 @@ export default function TramitesJusticia() {
               const url = getUrl(t.id, t.portal_url)
               return (
                 <tr key={t.id}>
-                  <td style={{ color: 'var(--color-text-primary)', fontWeight: 500, fontSize: '13px', maxWidth: '220px' }}>
+                  <td style={{ color: 'var(--color-text-primary)', fontWeight: 500, fontSize: '14px', maxWidth: '220px' }}>
                     {t.name}
                     {t.notes && (
-                      <div style={{ fontSize: '10px', color: 'var(--color-warning)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--color-warning)', fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
                         ⚠ {t.notes}
                       </div>
                     )}
@@ -154,30 +153,30 @@ export default function TramitesJusticia() {
                         color: blockColor[t.category] || 'var(--color-text-muted)',
                         borderColor: `${blockColor[t.category] || ''}40`,
                         background: `${blockColor[t.category] || ''}10`,
-                        fontSize: '10px',
+                        fontSize: '12px',
                       }}
                     >
                       {t.block}
                     </span>
                   </td>
-                  <td style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)' }}>
+                  <td style={{ fontSize: '13px', color: 'var(--color-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
                     {t.system}
                   </td>
-                  <td style={{ fontSize: '12px', color: 'var(--color-text-muted)', maxWidth: '300px' }}>
+                  <td style={{ fontSize: '13px', color: 'var(--color-text-muted)', maxWidth: '300px' }}>
                     {t.description}
                   </td>
                   <td>
                     <div className="flex items-center gap-1">
                       <button
                         className="btn-ghost"
-                        style={{ fontSize: '11px' }}
+                        style={{ fontSize: '13px' }}
                         onClick={() => window.api.app.openExternal(url)}
                       >
                         Sede →
                       </button>
                       <button
                         className="btn-ghost"
-                        style={{ fontSize: '11px', color: 'var(--color-accent)' }}
+                        style={{ fontSize: '13px', color: 'var(--color-accent)' }}
                         onClick={() => setCertPicker(t)}
                       >
                         Con cert. →

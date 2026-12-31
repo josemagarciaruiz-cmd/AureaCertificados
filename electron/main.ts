@@ -11,6 +11,7 @@ import { registerNotificationHandlers, generateAlerts } from './handlers/notific
 import { registerCustomTramiteHandlers } from './handlers/custom-tramites'
 import { registerShortcutHandlers } from './handlers/shortcuts'
 import { registerFestivosHandlers } from './handlers/festivos'
+import { registerUpdateHandlers } from './handlers/updater'
 
 let mainWindow: BrowserWindow | null = null
 
@@ -90,6 +91,7 @@ app.whenReady().then(() => {
   registerCustomTramiteHandlers()
   registerShortcutHandlers()
   registerFestivosHandlers()
+  registerUpdateHandlers()
 
   ipcMain.handle('app:getVersion', () => app.getVersion())
   ipcMain.handle('app:openExternal', (_, url: string) => shell.openExternal(url))
