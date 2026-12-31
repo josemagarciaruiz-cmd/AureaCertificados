@@ -18,6 +18,8 @@ export function initDatabase(): void {
 }
 
 function runMigrations(): void {
+  fix2026CorporateInstalments()
+
   const notifCols = db.prepare("PRAGMA table_info(notifications)").all() as { name: string }[]
   if (!notifCols.find((c) => c.name === 'source_key')) {
     db.exec("ALTER TABLE notifications ADD COLUMN source_key TEXT")
@@ -78,6 +80,14 @@ function runMigrations(): void {
       ALTER TABLE custom_tramites_new RENAME TO custom_tramites;
     `)
   }
+}
+
+/** Corrige en instalaciones existentes el modelo 202 de 2026 (julio en vez de diciembre). */
+function fix2026CorporateInstalments(): void {
+  const where = "year = 2026 AND source = 'builtin' AND model_number = '202'"
+  db.prepare(`UPDATE fiscal_calendar SET name = 'Pago fraccionado IS (2º pago) 2026' WHERE ${where} AND due_date = '2026-10-20'`).run()
+  db.prepare(`UPDATE fiscal_calendar SET month = 12, due_date = '2026-12-21', period = '4T2026',
+    name = 'Pago fraccionado IS (3er pago) 2026' WHERE ${where} AND due_date = '2026-07-20'`).run()
 }
 
 function createTables(): void {
@@ -239,6 +249,7 @@ function createTables(): void {
 
   seedDefaultSettings()
   seedFiscalCalendar2026()
+  seedFiscalCalendar2027()
 }
 
 function seedDefaultSettings(): void {
@@ -334,7 +345,6 @@ function seedFiscalCalendar2026(): void {
     [2026, 7, '2026-07-20', '123', 'Retenciones capital mobiliario 2T 2026', 'retenciones', 'trimestral', '2T2026'],
     [2026, 7, '2026-07-20', '130', 'Pago fraccionado IRPF estimación directa 2T 2026', 'irpf', 'trimestral', '2T2026'],
     [2026, 7, '2026-07-20', '131', 'Pago fraccionado IRPF módulos 2T 2026', 'irpf', 'trimestral', '2T2026'],
-    [2026, 7, '2026-07-20', '202', 'Pago fraccionado IS (2º pago) 2026', 'sociedades', 'trimestral', '2T2026'],
     [2026, 7, '2026-07-20', '303', 'Autoliquidación IVA 2T 2026', 'iva', 'trimestral', '2T2026'],
     [2026, 7, '2026-07-20', '349', 'Operaciones intracomunitarias 2T 2026', 'iva', 'trimestral', '2T2026'],
     [2026, 7, '2026-07-25', '200', 'Impuesto de Sociedades 2025', 'sociedades', 'anual', '2025'],
@@ -345,7 +355,8 @@ function seedFiscalCalendar2026(): void {
     [2026, 10, '2026-10-20', '123', 'Retenciones capital mobiliario 3T 2026', 'retenciones', 'trimestral', '3T2026'],
     [2026, 10, '2026-10-20', '130', 'Pago fraccionado IRPF estimación directa 3T 2026', 'irpf', 'trimestral', '3T2026'],
     [2026, 10, '2026-10-20', '131', 'Pago fraccionado IRPF módulos 3T 2026', 'irpf', 'trimestral', '3T2026'],
-    [2026, 10, '2026-10-20', '202', 'Pago fraccionado IS (3er pago) 2026', 'sociedades', 'trimestral', '3T2026'],
+    [2026, 10, '2026-10-20', '202', 'Pago fraccionado IS (2º pago) 2026', 'sociedades', 'trimestral', '3T2026'],
+    [2026, 12, '2026-12-21', '202', 'Pago fraccionado IS (3er pago) 2026', 'sociedades', 'trimestral', '4T2026'],
     [2026, 10, '2026-10-20', '303', 'Autoliquidación IVA 3T 2026', 'iva', 'trimestral', '3T2026'],
     [2026, 10, '2026-10-20', '349', 'Operaciones intracomunitarias 3T 2026', 'iva', 'trimestral', '3T2026'],
   ]
@@ -357,4 +368,81 @@ function seedFiscalCalendar2026(): void {
   })
 
   insertMany(deadlines2026)
+}
+
+/**
+ * Plazos de 2027 calculados a partir de las normas (BOE), no copiados del calendario
+ * de la AEAT: la columna `notes` guarda el artículo de cada uno. Se trasladan los
+ * sábados, domingos y festivos nacionales (art. 30 Ley 39/2015).
+ * No incluye lo que depende de una orden aún sin publicar (Renta, Patrimonio, 102),
+ * las declaraciones mensuales ni los modelos 184 y 232.
+ */
+function seedFiscalCalendar2027(): void {
+  const count = db.prepare("SELECT COUNT(*) as c FROM fiscal_calendar WHERE year = 2027 AND source = 'builtin'").get() as { c: number }
+  if (count.c > 0) return
+
+  const insert = db.prepare(`
+    INSERT INTO fiscal_calendar (year, month, due_date, model_number, name, category, periodicity, period, notes, source)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'builtin')
+  `)
+
+  const deadlines2027 = [
+    [2027, 1, '2027-01-20', '111', 'Retenciones IRPF trabajo/profesionales 4T 2026', 'retenciones', 'trimestral', '4T2026', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 1, '2027-01-20', '115', 'Retenciones arrendamientos urbanos 4T 2026', 'retenciones', 'trimestral', '4T2026', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 1, '2027-01-20', '117', 'Retenciones acciones/participaciones IIC 4T 2026', 'retenciones', 'trimestral', '4T2026', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 1, '2027-01-20', '123', 'Retenciones capital mobiliario 4T 2026', 'retenciones', 'trimestral', '4T2026', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 1, '2027-01-20', '126', 'Retenciones capital mobiliario cuentas 4T 2026', 'retenciones', 'trimestral', '4T2026', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 1, '2027-01-20', '128', 'Retenciones rentas de seguros y capitalización 4T 2026', 'retenciones', 'trimestral', '4T2026', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 2, '2027-02-01', '130', 'Pago fraccionado IRPF estimación directa 4T 2026', 'irpf', 'trimestral', '4T2026', 'Calculado: art. 111.1 RIRPF'],
+    [2027, 2, '2027-02-01', '131', 'Pago fraccionado IRPF módulos 4T 2026', 'irpf', 'trimestral', '4T2026', 'Calculado: art. 111.1 RIRPF'],
+    [2027, 2, '2027-02-01', '180', 'Resumen anual retenciones arrendamientos 2026', 'retenciones', 'anual', '2026', 'Calculado: art. 108.2 RIRPF'],
+    [2027, 2, '2027-02-01', '188', 'Resumen anual retenciones rentas de seguros y capitalización 2026', 'retenciones', 'anual', '2026', 'Calculado: art. 108.2 RIRPF'],
+    [2027, 2, '2027-02-01', '190', 'Resumen anual retenciones trabajo/profesionales 2026', 'retenciones', 'anual', '2026', 'Calculado: art. 108.2 RIRPF'],
+    [2027, 2, '2027-02-01', '193', 'Resumen anual retenciones capital mobiliario 2026', 'retenciones', 'anual', '2026', 'Calculado: art. 108.2 RIRPF'],
+    [2027, 2, '2027-02-01', '194', 'Resumen anual retenciones activos financieros 2026', 'retenciones', 'anual', '2026', 'Calculado: art. 108.2 RIRPF'],
+    [2027, 2, '2027-02-01', '303', 'Autoliquidación IVA 4T 2026', 'iva', 'trimestral', '4T2026', 'Calculado: art. 71.4 RIVA'],
+    [2027, 2, '2027-02-01', '349', 'Operaciones intracomunitarias 4T 2026', 'iva', 'trimestral', '4T2026', 'Calculado: art. 81 RIVA'],
+    [2027, 2, '2027-02-01', '390', 'Resumen anual IVA 2026', 'iva', 'anual', '2026', 'Calculado: art. 8 Orden EHA/3111/2009'],
+    [2027, 3, '2027-03-01', '347', 'Declaración anual de operaciones con terceros 2026', 'informativas', 'anual', '2026', 'Calculado: art. 10 Orden EHA/3012/2008'],
+    [2027, 3, '2027-03-31', '720', 'Bienes y derechos en el extranjero 2026', 'informativas', 'anual', '2026', 'Calculado: art. 42 bis.5 RD 1065/2007'],
+    [2027, 3, '2027-03-31', '721', 'Monedas virtuales en el extranjero 2026', 'informativas', 'anual', '2026', 'Calculado: art. 42 quater.6 RD 1065/2007'],
+    [2027, 4, '2027-04-20', '111', 'Retenciones IRPF trabajo/profesionales 1T 2027', 'retenciones', 'trimestral', '1T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 4, '2027-04-20', '115', 'Retenciones arrendamientos urbanos 1T 2027', 'retenciones', 'trimestral', '1T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 4, '2027-04-20', '117', 'Retenciones acciones/participaciones IIC 1T 2027', 'retenciones', 'trimestral', '1T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 4, '2027-04-20', '123', 'Retenciones capital mobiliario 1T 2027', 'retenciones', 'trimestral', '1T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 4, '2027-04-20', '126', 'Retenciones capital mobiliario cuentas 1T 2027', 'retenciones', 'trimestral', '1T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 4, '2027-04-20', '128', 'Retenciones rentas de seguros y capitalización 1T 2027', 'retenciones', 'trimestral', '1T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 4, '2027-04-20', '130', 'Pago fraccionado IRPF estimación directa 1T 2027', 'irpf', 'trimestral', '1T2027', 'Calculado: art. 111.1 RIRPF'],
+    [2027, 4, '2027-04-20', '131', 'Pago fraccionado IRPF módulos 1T 2027', 'irpf', 'trimestral', '1T2027', 'Calculado: art. 111.1 RIRPF'],
+    [2027, 4, '2027-04-20', '202', 'Pago fraccionado IS (1er pago) 2027', 'sociedades', 'trimestral', '1P2027', 'Calculado: art. 40.1 LIS'],
+    [2027, 4, '2027-04-20', '303', 'Autoliquidación IVA 1T 2027', 'iva', 'trimestral', '1T2027', 'Calculado: art. 71.4 RIVA'],
+    [2027, 4, '2027-04-20', '349', 'Operaciones intracomunitarias 1T 2027', 'iva', 'trimestral', '1T2027', 'Calculado: art. 81 RIVA'],
+    [2027, 7, '2027-07-20', '111', 'Retenciones IRPF trabajo/profesionales 2T 2027', 'retenciones', 'trimestral', '2T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 7, '2027-07-20', '115', 'Retenciones arrendamientos urbanos 2T 2027', 'retenciones', 'trimestral', '2T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 7, '2027-07-20', '117', 'Retenciones acciones/participaciones IIC 2T 2027', 'retenciones', 'trimestral', '2T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 7, '2027-07-20', '123', 'Retenciones capital mobiliario 2T 2027', 'retenciones', 'trimestral', '2T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 7, '2027-07-20', '126', 'Retenciones capital mobiliario cuentas 2T 2027', 'retenciones', 'trimestral', '2T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 7, '2027-07-20', '128', 'Retenciones rentas de seguros y capitalización 2T 2027', 'retenciones', 'trimestral', '2T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 7, '2027-07-20', '130', 'Pago fraccionado IRPF estimación directa 2T 2027', 'irpf', 'trimestral', '2T2027', 'Calculado: art. 111.1 RIRPF'],
+    [2027, 7, '2027-07-20', '131', 'Pago fraccionado IRPF módulos 2T 2027', 'irpf', 'trimestral', '2T2027', 'Calculado: art. 111.1 RIRPF'],
+    [2027, 7, '2027-07-20', '303', 'Autoliquidación IVA 2T 2027', 'iva', 'trimestral', '2T2027', 'Calculado: art. 71.4 RIVA'],
+    [2027, 7, '2027-07-20', '349', 'Operaciones intracomunitarias 2T 2027', 'iva', 'trimestral', '2T2027', 'Calculado: art. 81 RIVA'],
+    [2027, 7, '2027-07-26', '200', 'Impuesto sobre Sociedades 2026 (ejercicio = año natural)', 'sociedades', 'anual', '2026', 'Calculado: art. 124.1 LIS'],
+    [2027, 10, '2027-10-20', '111', 'Retenciones IRPF trabajo/profesionales 3T 2027', 'retenciones', 'trimestral', '3T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 10, '2027-10-20', '115', 'Retenciones arrendamientos urbanos 3T 2027', 'retenciones', 'trimestral', '3T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 10, '2027-10-20', '117', 'Retenciones acciones/participaciones IIC 3T 2027', 'retenciones', 'trimestral', '3T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 10, '2027-10-20', '123', 'Retenciones capital mobiliario 3T 2027', 'retenciones', 'trimestral', '3T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 10, '2027-10-20', '126', 'Retenciones capital mobiliario cuentas 3T 2027', 'retenciones', 'trimestral', '3T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 10, '2027-10-20', '128', 'Retenciones rentas de seguros y capitalización 3T 2027', 'retenciones', 'trimestral', '3T2027', 'Calculado: art. 108.1 RIRPF'],
+    [2027, 10, '2027-10-20', '130', 'Pago fraccionado IRPF estimación directa 3T 2027', 'irpf', 'trimestral', '3T2027', 'Calculado: art. 111.1 RIRPF'],
+    [2027, 10, '2027-10-20', '131', 'Pago fraccionado IRPF módulos 3T 2027', 'irpf', 'trimestral', '3T2027', 'Calculado: art. 111.1 RIRPF'],
+    [2027, 10, '2027-10-20', '202', 'Pago fraccionado IS (2º pago) 2027', 'sociedades', 'trimestral', '2P2027', 'Calculado: art. 40.1 LIS'],
+    [2027, 10, '2027-10-20', '303', 'Autoliquidación IVA 3T 2027', 'iva', 'trimestral', '3T2027', 'Calculado: art. 71.4 RIVA'],
+    [2027, 10, '2027-10-20', '349', 'Operaciones intracomunitarias 3T 2027', 'iva', 'trimestral', '3T2027', 'Calculado: art. 81 RIVA'],
+    [2027, 12, '2027-12-20', '202', 'Pago fraccionado IS (3er pago) 2027', 'sociedades', 'trimestral', '3P2027', 'Calculado: art. 40.1 LIS'],
+  ]
+
+  db.transaction(() => {
+    for (const row of deadlines2027) insert.run(...row)
+  })()
 }

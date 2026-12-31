@@ -13,6 +13,7 @@ interface Deadline {
   periodicity: string
   period: string
   source: string
+  notes: string | null
 }
 
 interface ImportedCalendar {
@@ -76,8 +77,10 @@ const inputStyle: CSSProperties = {
   borderRadius: '2px',
 }
 
+const isCalculated = (d: Deadline) => d.source === 'builtin' && !!d.notes?.startsWith('Calculado')
+
 export default function Calendar() {
-  const [year, setYear] = useState(2026)
+  const [year, setYear] = useState(() => new Date().getFullYear())
   const [activeMonth, setActiveMonth] = useState<number | null>(null)
   const [deadlines, setDeadlines] = useState<Deadline[]>([])
   const [importedCalendars, setImportedCalendars] = useState<ImportedCalendar[]>([])
@@ -214,7 +217,7 @@ export default function Calendar() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <div className="kicker mb-1">Plazos oficiales</div>
+          <div className="kicker mb-1">Plazos y festivos</div>
           <div className="divider-gold-thin mb-3" style={{ width: '40px' }} />
           <p style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>
             {deadlines.length} plazos · {festivos.length} festivos · Calendario {year}
@@ -235,6 +238,18 @@ export default function Calendar() {
       {importMsg && (
         <div className={`badge ${importMsg.startsWith('✓') ? 'badge-ok' : 'badge-critical'} mb-4 p-3`} style={{ fontSize: '13px' }}>
           {importMsg}
+        </div>
+      )}
+
+      {deadlines.some(isCalculated) && (
+        <div className="card p-4 mb-5" style={{ borderColor: 'var(--color-warning)' }}>
+          <p style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-text-primary)' }}>
+            Plazos de {year} calculados a partir de las normas del BOE: contrástalos con el calendario de la AEAT.
+          </p>
+          <p className="hint">
+            No incluyen Renta, Patrimonio, el modelo 102, las declaraciones mensuales ni los modelos 184 y 232.
+            Cuando descargues el .ics oficial, impórtalo con el botón de arriba.
+          </p>
         </div>
       )}
 
@@ -503,8 +518,11 @@ export default function Calendar() {
                     </td>
                     <td style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>{d.period || '—'}</td>
                     <td>
-                      <span className={`badge ${d.source === 'ics_import' ? 'badge-accent' : 'badge-pending'}`}>
-                        {d.source === 'ics_import' ? 'Importado' : 'Integrado'}
+                      <span
+                        title={d.notes ?? undefined}
+                        className={`badge ${d.source === 'ics_import' ? 'badge-accent' : isCalculated(d) ? 'badge-warning' : 'badge-pending'}`}
+                      >
+                        {d.source === 'ics_import' ? 'Importado' : isCalculated(d) ? 'Calculado' : 'Integrado'}
                       </span>
                     </td>
                   </tr>
