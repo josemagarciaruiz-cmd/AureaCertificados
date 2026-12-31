@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { differenceInDays, parseISO } from 'date-fns'
+import { errorMessage } from '@lib/errors'
 
 interface Certificate {
   id: number
@@ -90,8 +91,7 @@ export default function CertPickerModal({ tramiteName, portalUrl, filterClientId
           await new Promise((r) => setTimeout(r, 1500))
         }
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err)
-        setError(msg)
+        setError(errorMessage(err))
         setLaunching(false)
         return
       }

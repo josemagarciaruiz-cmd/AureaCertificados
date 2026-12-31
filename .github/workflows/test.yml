@@ -1,0 +1,29 @@
+name: Pruebas del almacén de certificados
+
+on:
+  push:
+    paths:
+      - 'electron/handlers/os-store.ts'
+      - 'scripts/test-os-store.mjs'
+      - '.github/workflows/test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  os-store:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+      - run: npm ci --ignore-scripts
+      - run: npm test -- --real

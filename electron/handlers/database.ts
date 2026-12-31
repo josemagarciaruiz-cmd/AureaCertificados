@@ -44,13 +44,13 @@ function runMigrations(): void {
     CREATE INDEX IF NOT EXISTS idx_shortcuts_use_count ON shortcuts(use_count DESC);
   `)
 
-  // Track thumbprints of certs installed by the app in the OS store.
-  // cleanOsStore() uses this to remove them even if they are no longer in the certificates table
-  // (e.g. certs from previous sessions that crashed before cleanup, or certs deleted from the DB).
+  // v1.0.28 — Certificados que la app ha añadido al almacén del sistema. Solo estos se
+  // pueden borrar. La tabla anterior (installed_cert_thumbprints) se elimina sin usarla:
+  // incluía certificados que el usuario ya tenía antes de que la app los reimportara.
   db.exec(`
-    CREATE TABLE IF NOT EXISTS installed_cert_thumbprints (
-      thumbprint TEXT PRIMARY KEY,
-      cert_id    INTEGER REFERENCES certificates(id) ON DELETE SET NULL,
+    DROP TABLE IF EXISTS installed_cert_thumbprints;
+    CREATE TABLE IF NOT EXISTS app_installed_certs (
+      thumbprint   TEXT PRIMARY KEY,
       installed_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
   `)

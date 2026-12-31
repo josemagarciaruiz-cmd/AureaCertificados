@@ -61,7 +61,7 @@ export default function Settings() {
     setCleanCacheMsg('')
     try {
       const result = await window.api.certificates.cleanOsStore() as { cleaned: number }
-      setCleanCacheMsg(`✓ ${result.cleaned} certificado${result.cleaned !== 1 ? 's' : ''} eliminado${result.cleaned !== 1 ? 's' : ''} del almacén del sistema`)
+      setCleanCacheMsg(`✓ ${result.cleaned} certificado${result.cleaned !== 1 ? 's' : ''} temporal${result.cleaned !== 1 ? 'es' : ''} retirado${result.cleaned !== 1 ? 's' : ''}`)
     } catch {
       setCleanCacheMsg('Error al limpiar el almacén')
     } finally {
@@ -384,9 +384,9 @@ export default function Settings() {
           <div className="card p-6">
             <div className="kicker mb-2" style={{ fontSize: '9px' }}>Almacén del sistema operativo</div>
             <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', lineHeight: 1.8, marginBottom: '1rem' }}>
-              Al abrir trámites, la app instala el certificado temporalmente en el almacén del sistema (Windows/macOS) y lo elimina al cerrar la ventana.
-              Si un trámite se interrumpe o la app se cierra inesperadamente, pueden quedar certificados residuales que interfieran en el siguiente acceso.
-              Usa este botón si un acceso directo sigue usando un certificado antiguo o ya eliminado.
+              Los certificados que ya tienes en tu navegador o llavero no se tocan nunca. Si al abrir un trámite el certificado no está en el equipo,
+              ÁureaCert lo añade temporalmente y lo retira al cerrar la ventana. Si la app se cerró de golpe puede quedar alguno: este botón quita
+              únicamente los que añadió ÁureaCert.
             </p>
             <div className="flex items-center gap-3 flex-wrap">
               <button
@@ -395,7 +395,7 @@ export default function Settings() {
                 disabled={cleaningCache}
                 onClick={handleCleanCache}
               >
-                {cleaningCache ? 'Limpiando...' : '🧹 Limpiar caché de certificados del sistema'}
+                {cleaningCache ? 'Limpiando...' : 'Quitar certificados temporales de ÁureaCert'}
               </button>
               {cleanCacheMsg && (
                 <span style={{

@@ -6,6 +6,7 @@ import AuditLogPanel from './AuditLogPanel'
 import ImportFromOsStoreModal from './ImportFromOsStoreModal'
 import BatchPortalModal from './BatchPortalModal'
 import RenewalModal, { CertForRenewal } from './RenewalModal'
+import InstallOnDeviceModal from './InstallOnDeviceModal'
 
 interface Certificate {
   id: number
@@ -32,6 +33,7 @@ export default function Certificates() {
   const [showBatch, setShowBatch] = useState(false)
   const [filter, setFilter] = useState<'all' | 'expiring' | 'expired'>('all')
   const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [installing, setInstalling] = useState<Certificate | null>(null)
   const [renewingCert, setRenewingCert] = useState<CertForRenewal | null>(null)
 
   const load = () => window.api.certificates.getAll().then((data) => setCerts(data as Certificate[]))
@@ -229,6 +231,14 @@ export default function Certificates() {
                     )}
                     <button
                       className="btn-ghost"
+                      style={{ fontSize: '11px' }}
+                      title="Añadirlo de forma permanente al navegador / llavero de este equipo"
+                      onClick={() => setInstalling(c)}
+                    >
+                      Instalar en el navegador
+                    </button>
+                    <button
+                      className="btn-ghost"
                       style={{ fontSize: '11px', color: 'var(--color-danger)' }}
                       onClick={() => handleDelete(c.id, c.alias)}
                     >
@@ -285,6 +295,7 @@ export default function Certificates() {
           onClose={() => setShowBatch(false)}
         />
       )}
+      {installing && <InstallOnDeviceModal cert={installing} onClose={() => setInstalling(null)} />}
       {showAudit && <AuditLogPanel onClose={() => setShowAudit(false)} />}
 
       {renewingCert && (

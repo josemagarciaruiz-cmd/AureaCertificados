@@ -1,11 +1,12 @@
 import { app, ipcMain, BrowserWindow, session, dialog, shell } from 'electron'
 import { getDb } from './database'
+import { CertBroker, platformAdapter, type Lease } from './os-store'
 import * as forge from 'node-forge'
 import * as crypto from 'crypto'
 import { readFileSync, writeFileSync, unlinkSync, appendFileSync } from 'fs'
 import { tmpdir, homedir } from 'os'
 import { join } from 'path'
-import { exec, execSync } from 'child_process'
+import { exec } from 'child_process'
 import { promisify } from 'util'
 const execAsync = promisify(exec)
 
@@ -43,24 +44,22 @@ function getCertSha1(certData: unknown): string {
 }
 
 /**
- * Extracts the Electron-format SHA-256 fingerprint ("sha256/<base64>") from a
- * decrypted P12 buffer. This matches Certificate.fingerprint from the
- * select-client-certificate event exactly, enabling reliable cert selection
- * without depending on the ambiguous Certificate.data field.
+ * DER of the end-entity certificate: the one whose public key matches the private
+ * key. A P12 may carry the issuing CA chain too, in any order.
  */
-function getCertElectronFingerprint(p12Buffer: Buffer, password: string): string {
-  try {
-    const p12Der = forge.util.createBuffer(p12Buffer.toString('binary'))
-    const p12 = forge.pkcs12.pkcs12FromAsn1(forge.asn1.fromDer(p12Der), password)
-    const bags = p12.getBags({ bagType: forge.pki.oids.certBag })
-    const certBags = bags[forge.pki.oids.certBag]
-    if (!certBags?.length) return ''
-    const derBytes = forge.asn1.toDer(forge.pki.certificateToAsn1(certBags[0].cert!)).getBytes()
-    const sha256b64 = crypto.createHash('sha256').update(Buffer.from(derBytes, 'binary')).digest('base64')
-    return `sha256/${sha256b64}`
-  } catch {
-    return ''
-  }
+function getLeafDer(p12Buffer: Buffer, password: string): Buffer {
+  const p12Der = forge.util.createBuffer(p12Buffer.toString('binary'))
+  const p12 = forge.pkcs12.pkcs12FromAsn1(forge.asn1.fromDer(p12Der), password)
+  const keyBag =
+    p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[forge.pki.oids.pkcs8ShroudedKeyBag]?.[0] ??
+    p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag]?.[0]
+  const certs = (p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] ?? [])
+    .map((b) => b.cert)
+    .filter((c): c is forge.pki.Certificate => !!c)
+  const modulus = (keyBag?.key as forge.pki.rsa.PrivateKey | undefined)?.n
+  const leaf = (modulus && certs.find((c) => (c.publicKey as forge.pki.rsa.PublicKey).n.equals(modulus))) || certs[0]
+  if (!leaf) throw new Error('El archivo no contiene un certificado compatible')
+  return Buffer.from(forge.asn1.toDer(forge.pki.certificateToAsn1(leaf)).getBytes(), 'binary')
 }
 
 function deriveKey(password: string, salt: Buffer): Buffer {
@@ -151,92 +150,50 @@ function repackageP12(buffer: Buffer, originalPassword: string, newPassword: str
   return Buffer.from(forge.asn1.toDer(newP12Asn1).getBytes(), 'binary')
 }
 
-/**
- * Removes from the OS certificate store all certificates that are stored in
- * the app's database (identified by their SHA-1 fingerprint).
- *
- * This must be called:
- *   1. At app startup (non-blocking) — clears residues from crashed sessions.
- *   2. Before each openPortalWithCert — ensures only the intended cert is in
- *      the OS store when the portal window opens (critical for sites that read
- *      certs directly from the OS store via JS rather than via TLS handshake).
- *   3. On demand via the "Limpiar caché" button in Settings.
- *
- * Errors are silently ignored so the app continues regardless.
- */
-export async function cleanOsStore(): Promise<{ cleaned: number }> {
-  try {
-    // --- Source 1: SHA-1 fingerprints stored in the certificates table ---
-    const rows = getDb().prepare(
-      "SELECT fingerprint FROM certificates WHERE fingerprint IS NOT NULL AND fingerprint != ''"
-    ).all() as { fingerprint: string }[]
-
-    const sha1sFromDb = rows
-      .map((r) => r.fingerprint.replace(/:/g, '').toUpperCase())
-      .filter(Boolean)
-
-    // --- Source 2: Thumbprints the app installed in previous sessions ---
-    // This catches certs that are NO LONGER in the DB (deleted, imported from OS store, etc.)
-    // and certs from sessions that crashed before the cleanup callback ran.
-    let trackedThumbs: string[] = []
-    try {
-      const trackedRows = getDb().prepare(
-        'SELECT thumbprint FROM installed_cert_thumbprints'
-      ).all() as { thumbprint: string }[]
-      trackedThumbs = trackedRows.map((r) => r.thumbprint.toUpperCase()).filter(Boolean)
-    } catch { /* table may not exist in older DB files — ignore */ }
-
-    // Merge and deduplicate
-    const allThumbs = [...new Set([...sha1sFromDb, ...trackedThumbs])]
-
-    if (allThumbs.length === 0) return { cleaned: 0 }
-
-    if (process.platform === 'win32') {
-      const thumbprintList = allThumbs.map((t) => `'${t}'`).join(',')
-      const psScript = `
-$tps = @(${thumbprintList})
-$count = 0
-foreach ($tp in $tps) {
-  $cert = Get-Item "Cert:\\CurrentUser\\My\\$tp" -ErrorAction SilentlyContinue
-  if ($cert) {
-    Remove-Item "Cert:\\CurrentUser\\My\\$tp" -DeleteKey -ErrorAction SilentlyContinue
-    $count++
-  }
+/** Registro de lo que la app ha añadido al almacén del sistema. */
+const ledger = {
+  add: (sha1: string) => {
+    getDb().prepare('INSERT OR REPLACE INTO app_installed_certs (thumbprint) VALUES (?)').run(sha1)
+  },
+  delete: (sha1: string) => {
+    getDb().prepare('DELETE FROM app_installed_certs WHERE thumbprint = ?').run(sha1)
+  },
+  all: () =>
+    (getDb().prepare('SELECT thumbprint FROM app_installed_certs').all() as { thumbprint: string }[])
+      .map((r) => r.thumbprint),
 }
-Write-Output $count
-`
-      try {
-        const psEncoded = Buffer.from(psScript, 'utf16le').toString('base64')
-        const { stdout } = await execAsync(
-          `powershell -NonInteractive -EncodedCommand ${psEncoded}`,
-          { encoding: 'utf8', timeout: 30000 }
-        )
-        // Clear the tracking table — all installed thumbprints have been removed
-        try { getDb().prepare('DELETE FROM installed_cert_thumbprints').run() } catch { /* ignore */ }
-        return { cleaned: parseInt(stdout.trim(), 10) || 0 }
-      } catch {
-        return { cleaned: 0 }
-      }
-    }
 
-    if (process.platform === 'darwin') {
-      const keychainPath = `${homedir()}/Library/Keychains/login.keychain-db`
-      let cleaned = 0
-      for (const sha1 of allThumbs) {
-        try {
-          await execAsync(
-            `security delete-identity -Z '${sha1}' '${keychainPath}' 2>/dev/null || security delete-certificate -Z '${sha1}' '${keychainPath}' 2>/dev/null`,
-            { timeout: 5000 }
-          )
-          cleaned++
-        } catch { /* not in keychain — ignore */ }
-      }
-      try { getDb().prepare('DELETE FROM installed_cert_thumbprints').run() } catch { /* ignore */ }
-      return { cleaned }
-    }
-  } catch { /* DB not ready or other error */ }
+const broker = new CertBroker(platformAdapter(), ledger)
 
-  return { cleaned: 0 }
+/**
+ * Quita del almacén del sistema los certificados temporales que hayan quedado de
+ * una sesión anterior. Solo los que la propia app añadió: los que el usuario ya
+ * tenía en su navegador no se tocan nunca.
+ */
+export function cleanOsStore(): Promise<{ cleaned: number }> {
+  return broker.cleanLeftovers()
+}
+
+/** Escribe el certificado, con una contraseña de un solo uso, para que el sistema lo importe. */
+async function withTempPfx<T>(
+  p12Buffer: Buffer,
+  masterPassword: string,
+  fn: (pfxPath: string, pfxPassword: string) => Promise<T>
+): Promise<T> {
+  const pfxPassword = crypto.randomBytes(16).toString('hex')
+  let pfx: Buffer
+  try {
+    pfx = repackageP12(p12Buffer, masterPassword, pfxPassword)
+  } catch {
+    throw new Error('No se pudo leer el certificado. Si fue importado antes de la última actualización, reimporta el archivo .p12.')
+  }
+  const pfxPath = join(tmpdir(), `aurea-${crypto.randomBytes(8).toString('hex')}.pfx`)
+  writeFileSync(pfxPath, pfx, { mode: 0o600 })
+  try {
+    return await fn(pfxPath, pfxPassword)
+  } finally {
+    try { unlinkSync(pfxPath) } catch { /* ignore */ }
+  }
 }
 
 export function registerCertificateHandlers(): void {
@@ -374,142 +331,32 @@ export function registerCertificateHandlers(): void {
 
     if (!dbCert) throw new Error('Certificado no encontrado')
 
-    // 0. Pre-cleanup: remove any certs from the OS store that belong to this app.
-    //    Many Spanish gov portals read certs directly from the OS store via JS (not via
-    //    TLS handshake), so stale certs from previous sessions would be picked up.
-    //    We race with a 4s timeout to avoid blocking the UI for too long.
-    await Promise.race([
-      cleanOsStore(),
-      new Promise<void>((r) => setTimeout(r, 4000)),
-    ])
-
-    // 1. Decrypt stored P12 (inner password = masterPassword for re-packaged certs)
-    const p12Buffer = decryptP12(dbCert.encrypted_p12, dbCert.iv, dbCert.salt, data.masterPassword)
-
-    // Compute Electron-format SHA-256 fingerprint from the decrypted P12.
-    // This will be used as the PRIMARY cert-selection criterion in select-client-certificate,
-    // matching Certificate.fingerprint directly — far more reliable than parsing c.data.
-    const targetFingerprint = getCertElectronFingerprint(p12Buffer, data.masterPassword)
-
-    // 2. Re-package with a random temp password for OS store install
-    const tempPass = crypto.randomBytes(16).toString('hex')
-    let tempP12: Buffer
+    // Decrypt stored P12 (inner password = masterPassword for re-packaged certs)
+    let p12Buffer: Buffer
     try {
-      tempP12 = repackageP12(p12Buffer, data.masterPassword, tempPass)
+      p12Buffer = decryptP12(dbCert.encrypted_p12, dbCert.iv, dbCert.salt, data.masterPassword)
     } catch {
-      throw new Error('No se pudo leer el certificado. Si fue importado antes de la última actualización, reimporta el archivo .p12.')
+      throw new Error('Contraseña maestra incorrecta')
     }
+    const leafDer = getLeafDer(p12Buffer, data.masterPassword)
+    const leafSha1 = crypto.createHash('sha1').update(leafDer).digest('hex').toUpperCase()
+    // Electron format ("sha256/<base64>"): primary criterion in select-client-certificate
+    const targetFingerprint = `sha256/${crypto.createHash('sha256').update(leafDer).digest('base64')}`
 
-    const tempPath = join(tmpdir(), `aurea-portal-${Date.now()}.pfx`)
-    writeFileSync(tempPath, tempP12)
+    // Si el certificado ya está en el equipo se usa tal cual; si no, se presta
+    // mientras la ventana esté abierta. Nunca se borra nada que no hayamos puesto.
+    const lease: Lease = await withTempPfx(p12Buffer, data.masterPassword, (pfxPath, pfxPassword) =>
+      broker.borrow(leafSha1, pfxPath, pfxPassword)
+    )
 
-    let winThumbprint = ''
-    // Serial number obtained directly from PowerShell after installation — 100 % reliable match
-    // because it comes from the same OS object Chromium reads in select-client-certificate.
-    let winSerialNumber = ''
-    // SHA-256 fingerprint computed from the cert DER bytes in the Windows store — bypasses
-    // forge and matches Certificate.fingerprint in select-client-certificate exactly.
-    let winCertFingerprint = ''
-
-    // Non-blocking cleanup: runs fire-and-forget so closing the window never freezes the UI
+    // Non-blocking cleanup: closing the window never freezes the UI
     const cleanup = () => {
-      try { unlinkSync(tempPath) } catch { /* ignore */ }
-      if (process.platform === 'win32' && winThumbprint) {
-        exec(
-          `powershell -Command "Remove-Item -Path 'Cert:\\CurrentUser\\My\\${winThumbprint}' -DeleteKey -ErrorAction SilentlyContinue"`,
-          { timeout: 10000 },
-          () => { /* ignore result */ }
-        )
-      } else if (process.platform === 'darwin' && dbCert.fingerprint) {
-        const sha1 = dbCert.fingerprint.replace(/:/g, '')
-        const keychainPath = `${homedir()}/Library/Keychains/login.keychain-db`
-        // delete-identity removes cert + private key (identity pair).
-        // Fallback to delete-certificate in case the identity pairing is missing.
-        exec(
-          `security delete-identity -Z '${sha1}' '${keychainPath}' 2>/dev/null || security delete-certificate -Z '${sha1}' '${keychainPath}' 2>/dev/null`,
-          { timeout: 10000 },
-          () => { /* ignore if already removed */ }
-        )
-      }
+      lease.release().catch(() => { /* se reintenta en el siguiente arranque */ })
     }
 
     try {
-      // 3. Install to OS cert store (async — never blocks main process)
-      if (process.platform === 'win32') {
-        // Use -EncodedCommand (base64 UTF-16LE) to avoid ALL cmd.exe quoting issues.
-        // -Command "..." caused variables like $certPwd to be stripped by the shell layer.
-        const psImportScript = [
-          `$certPwd = ConvertTo-SecureString -String '${tempPass}' -Force -AsPlainText`,
-          `$cert = Import-PfxCertificate -FilePath '${tempPath}' -CertStoreLocation Cert:\\CurrentUser\\My -Password $certPwd -Exportable`,
-          `Write-Output $cert.Thumbprint`
-        ].join('\n')
-        const psImportEncoded = Buffer.from(psImportScript, 'utf16le').toString('base64')
-        const { stdout: psOut, stderr: psErr } = await execAsync(
-          `powershell -NonInteractive -EncodedCommand ${psImportEncoded}`,
-          { encoding: 'utf8', timeout: 30000 }
-        )
-        // ── Diagnostic log — always written so we can inspect what happened ──
-        try {
-          const { appendFileSync: _afs } = require('fs')
-          const { join: _pj } = require('path')
-          const { app: _app } = require('electron')
-          _afs(
-            _pj(_app.getPath('userData'), 'cert_debug.log'),
-            `[${new Date().toISOString()}] IMPORT-PFXCERTIFICATE\n` +
-            `  certId : ${data.certId}\n` +
-            `  stdout : ${psOut?.trim() || '(empty)'}\n` +
-            `  stderr : ${psErr?.trim() || '(none)'}\n`
-          )
-        } catch { /* non-blocking */ }
-        // PowerShell can output warnings, BOM or blank lines before the thumbprint.
-        // Extract the first 40-char uppercase hex token to be robust against that noise.
-        winThumbprint = (psOut.match(/[0-9A-Fa-f]{40}/)?.[0] ?? '').toUpperCase()
-
-        if (winThumbprint) {
-          // Persist the installed thumbprint so cleanOsStore() can remove it in future sessions
-          // even if this session crashes before the cleanup callback runs.
-          try {
-            getDb().prepare(
-              'INSERT OR REPLACE INTO installed_cert_thumbprints (thumbprint, cert_id) VALUES (?, ?)'
-            ).run(winThumbprint, data.certId)
-          } catch { /* non-blocking */ }
-
-          // Get serial number directly from Windows — exact same value Chromium reports
-          // in Certificate.serialNumber inside select-client-certificate.
-          try {
-            const { stdout: serialOut } = await execAsync(
-              `powershell -NonInteractive -Command "(Get-Item 'Cert:\\CurrentUser\\My\\${winThumbprint}').SerialNumber"`,
-              { encoding: 'utf8', timeout: 10000 }
-            )
-            winSerialNumber = serialOut.trim().toLowerCase()
-          } catch { /* use DB serial as fallback */ }
-
-          // Compute Electron-format SHA-256 fingerprint ("sha256/<base64>") directly from
-          // the cert DER bytes in the Windows store — bypasses forge parsing entirely and
-          // is 100 % guaranteed to match Certificate.fingerprint in select-client-certificate.
-          try {
-            const { stdout: b64Out } = await execAsync(
-              `powershell -NonInteractive -Command "$c = Get-Item 'Cert:\\CurrentUser\\My\\${winThumbprint}'; [System.Convert]::ToBase64String($c.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Cert))"`,
-              { encoding: 'utf8', timeout: 10000 }
-            )
-            const derBuffer = Buffer.from(b64Out.trim(), 'base64')
-            const sha256b64 = crypto.createHash('sha256').update(derBuffer).digest('base64')
-            winCertFingerprint = `sha256/${sha256b64}`
-          } catch { /* keep forge-based targetFingerprint as fallback */ }
-        }
-      } else if (process.platform === 'darwin') {
-        const keychainPath = `${homedir()}/Library/Keychains/login.keychain-db`
-        try {
-          await execAsync(
-            `security import '${tempPath}' -k '${keychainPath}' -P '${tempPass}' -A -T ''`,
-            { encoding: 'utf8', timeout: 30000 }
-          )
-        } catch { /* may warn but cert is imported */ }
-      }
-
       // Give Chromium time to pick up the updated OS cert store.
-      // 400 ms was too short on some systems — 1200 ms is safer.
-      await new Promise<void>((r) => setTimeout(r, 1200))
+      if (lease.installed) await new Promise<void>((r) => setTimeout(r, 1200))
 
       // 4. Open browser window with an isolated session.
       //    CRITICAL FIX: intercept select-client-certificate at the APP level, scoped to
@@ -646,58 +493,30 @@ export function registerCertificateHandlers(): void {
 
         // ── Diagnostic log ──
         try {
-          const { appendFileSync: _afs } = require('fs')
-          const { join: _pj } = require('path')
-          const { app: _app } = require('electron')
-          _afs(
-            _pj(_app.getPath('userData'), 'cert_debug.log'),
+          appendFileSync(
+            join(app.getPath('userData'), 'cert_debug.log'),
             `[${new Date().toISOString()}] SELECT-CLIENT-CERTIFICATE\n` +
             `  url           : ${_url}\n` +
-            `  winThumbprint : ${winThumbprint || '(empty)'}\n` +
-            `  winCertFP     : ${winCertFingerprint || '(empty)'}\n` +
-            `  winSerial     : ${winSerialNumber || '(empty)'}\n` +
-            `  targetFP      : ${targetFingerprint || '(empty)'}\n` +
+            `  targetFP      : ${targetFingerprint}\n` +
             `  list.length   : ${list.length}\n` +
             list.map((c, i) => `  cert[${i}] fp=${c.fingerprint} serial=${c.serialNumber} subj=${c.subjectName}`).join('\n') + '\n'
           )
         } catch { /* non-blocking */ }
 
-        // ── Strategy 1: SHA-256 fingerprint from the cert DER bytes installed in Windows ──
-        // winCertFingerprint is computed by exporting the cert from the OS store after
-        // Import-PfxCertificate — it is guaranteed to match Certificate.fingerprint exactly.
-        // targetFingerprint (forge-based) is the fallback in case the PS export failed.
-        const fpToMatch = winCertFingerprint || targetFingerprint
-        if (fpToMatch) {
-          const match = list.find((c) => c.fingerprint === fpToMatch)
-          if (match) { callback(match); return }
-        }
+        // ── Strategy 1: SHA-256 fingerprint of the certificate ──
+        const byFingerprint = list.find((c) => c.fingerprint === targetFingerprint)
+        if (byFingerprint) { callback(byFingerprint); return }
 
-        // ── Strategy 2: SHA-1 of c.data (backwards compatibility) ──
-        // winThumbprint: returned by PowerShell after Import-PfxCertificate (Windows).
-        // storedSha1:    stored in DB at import time (XX:XX:... → XXXXXX...).
-        const storedSha1 = dbCert.fingerprint
-          ? (dbCert.fingerprint as string).replace(/:/g, '').toUpperCase()
-          : null
-
-        const matchSha1 = list.find((c) => {
-          const sha1 = getCertSha1(c.data)
-          if (!sha1) return false
-          if (winThumbprint && sha1 === winThumbprint) return true
-          if (storedSha1 && sha1 === storedSha1) return true
-          return false
-        })
-        if (matchSha1) { callback(matchSha1); return }
+        // ── Strategy 2: SHA-1 of c.data ──
+        const bySha1 = list.find((c) => getCertSha1(c.data) === leafSha1)
+        if (bySha1) { callback(bySha1); return }
 
         // ── Strategy 3: serial number ──
-        // winSerialNumber comes directly from PowerShell after Install-PfxCertificate —
-        // it is the exact hex string Chromium uses in Certificate.serialNumber, so this
-        // match is 100 % reliable when Strategies 1 & 2 fail (e.g. forge parsing issues,
-        // unreliable c.data format, or missing fingerprint in older DB records).
         const normalize = (s?: string) => (s ?? '').toLowerCase().replace(/^0+/, '')
-        const targetSerial = normalize(winSerialNumber) || normalize(dbCert.serial_number as string)
+        const targetSerial = normalize(dbCert.serial_number as string)
         if (targetSerial) {
-          const matchSerial = list.find((c) => normalize(c.serialNumber) === targetSerial)
-          if (matchSerial) { callback(matchSerial); return }
+          const bySerial = list.find((c) => normalize(c.serialNumber) === targetSerial)
+          if (bySerial) { callback(bySerial); return }
         }
 
         // No match found — log and cancel
@@ -711,7 +530,7 @@ export function registerCertificateHandlers(): void {
 
         console.error(
           `[ÁureaCert] select-client-certificate: no match for cert id=${data.certId} (${dbCert.alias}).`,
-          `targetFingerprint=${targetFingerprint} winSerial=${winSerialNumber}`,
+          `targetFingerprint=${targetFingerprint}`,
           `list=${list.map((c) => `${c.fingerprint}|${c.serialNumber}`).join(', ')}`
         )
         // Cancel: decline the handshake instead of sending a wrong certificate.
@@ -863,32 +682,31 @@ export function registerCertificateHandlers(): void {
     return []
   })
 
-  ipcMain.handle('certificates:openBatchPortal', async (_, data: {
-    certs: Array<{ id: number; serialNumber: string; alias: string }>
-    url: string
-  }) => {
-    for (let i = 0; i < data.certs.length; i++) {
-      const cert = data.certs[i]
-      const win = new BrowserWindow({
-        width: 1280,
-        height: 900,
-        title: `${cert.alias} — ÁureaCert`,
-        webPreferences: { sandbox: true, partition: `cert-${cert.id}-${Date.now()}-${i}` },
-      })
-
-      win.webContents.on('select-client-certificate', (event, _url, list, callback) => {
-        event.preventDefault()
-        const match = list.find((c) =>
-          c.serialNumber?.toLowerCase().replace(/^0+/, '') ===
-          cert.serialNumber?.toLowerCase().replace(/^0+/, '')
-        )
-        callback(match ?? list[0] ?? undefined!)
-      })
-
-      await new Promise<void>((resolve) => setTimeout(resolve, i * 600))
-      win.loadURL(data.url)
+  // Instala el certificado en el navegador / llavero de este equipo de forma permanente.
+  ipcMain.handle('certificates:installOnDevice', async (_, data: { certId: number; masterPassword: string }) => {
+    if (process.platform !== 'win32' && process.platform !== 'darwin') {
+      throw new Error('Solo disponible en Windows y Mac')
     }
-    return { success: true, opened: data.certs.length }
+    const dbCert = getDb().prepare('SELECT * FROM certificates WHERE id = ?').get(data.certId) as Record<string, string> | undefined
+    if (!dbCert) throw new Error('Certificado no encontrado')
+
+    let p12Buffer: Buffer
+    try {
+      p12Buffer = decryptP12(dbCert.encrypted_p12, dbCert.iv, dbCert.salt, data.masterPassword)
+    } catch {
+      throw new Error('Contraseña maestra incorrecta')
+    }
+    const leafSha1 = crypto.createHash('sha1').update(getLeafDer(p12Buffer, data.masterPassword)).digest('hex')
+    const result = await withTempPfx(p12Buffer, data.masterPassword, (pfxPath, pfxPassword) =>
+      broker.installPermanently(leafSha1, pfxPath, pfxPassword)
+    )
+
+    getDb().prepare(`
+      INSERT INTO audit_log (certificate_id, certificate_alias, client_name, action)
+      VALUES (?, ?, (SELECT name FROM clients WHERE id = ?), 'install_on_device')
+    `).run(data.certId, dbCert.alias, dbCert.client_id)
+
+    return result
   })
 
   ipcMain.handle('certificates:importFromOsStore', async (_, data: {

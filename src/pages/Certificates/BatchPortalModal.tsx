@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { AEAT_MODELS } from '@data/aeat-models'
 import { TGSS_TRAMITES } from '@data/tgss-tramites'
+import { errorMessage } from '@lib/errors'
 
 interface Cert {
   id: number
   alias: string
   client_name: string
-  serial_number: string
 }
 
 interface Props {
@@ -43,6 +43,8 @@ export default function BatchPortalModal({ certs, onClose }: Props) {
   const [customUrl, setCustomUrl] = useState('')
   const [launching, setLaunching] = useState(false)
   const [done, setDone] = useState(false)
+  const [masterPassword, setMasterPassword] = useState('')
+  const [error, setError] = useState('')
 
   const filtered = ALL_TRAMITES.filter((t) => {
     const q = search.toLowerCase()
@@ -52,14 +54,23 @@ export default function BatchPortalModal({ certs, onClose }: Props) {
   const effectiveUrl = selectedUrl ?? (customUrl.trim() || null)
 
   const handleLaunch = async () => {
-    if (!effectiveUrl) return
+    if (!effectiveUrl || !masterPassword.trim()) return
     setLaunching(true)
-    await window.api.certificates.openBatchPortal({
-      certs: certs.map((c) => ({ id: c.id, serialNumber: c.serial_number, alias: c.alias })),
-      url: effectiveUrl,
-    })
-    setLaunching(false)
-    setDone(true)
+    setError('')
+    try {
+      for (const cert of certs) {
+        await window.api.certificates.openPortalWithCert({
+          certId: cert.id,
+          url: effectiveUrl,
+          masterPassword: masterPassword.trim(),
+        })
+      }
+      setDone(true)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setLaunching(false)
+    }
   }
 
   const handleSelect = (t: TramiteOption, i: number) => {
@@ -165,6 +176,19 @@ export default function BatchPortalModal({ certs, onClose }: Props) {
           />
         </div>
 
+        {!done && (
+          <div style={{ padding: '0 1.5rem 0.75rem', flexShrink: 0 }}>
+            <input
+              className="field-input"
+              type="password"
+              placeholder="Contraseña maestra"
+              value={masterPassword}
+              onChange={(e) => { setMasterPassword(e.target.value); setError('') }}
+            />
+            {error && <p style={{ fontSize: '13px', color: 'var(--color-danger)', marginTop: '0.4rem' }}>{error}</p>}
+          </div>
+        )}
+
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t" style={{ borderColor: 'var(--color-border)', flexShrink: 0 }}>
           {done ? (
@@ -186,7 +210,7 @@ export default function BatchPortalModal({ certs, onClose }: Props) {
               <button
                 className="btn-primary"
                 onClick={handleLaunch}
-                disabled={!effectiveUrl || launching}
+                disabled={!effectiveUrl || !masterPassword.trim() || launching}
               >
                 {launching ? 'Abriendo...' : `Abrir ${certs.length} ventana${certs.length !== 1 ? 's' : ''} →`}
               </button>

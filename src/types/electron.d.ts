@@ -35,9 +35,9 @@ declare global {
         delete: (id: number) => Promise<unknown>
         getAuditLog: (certId?: number) => Promise<unknown[]>
         openPortal: (certId: number, url: string) => Promise<unknown>
-        openBatchPortal: (data: { certs: Array<{ id: number; serialNumber: string; alias: string }>; url: string }) => Promise<unknown>
         scanOsStore: () => Promise<unknown[]>
         cleanOsStore: () => Promise<{ cleaned: number }>
+        installOnDevice: (data: { certId: number; masterPassword: string }) => Promise<{ alreadyThere: boolean }>
         importFromOsStore: (data: { thumbprint: string; alias: string; clientId: number | null; masterPassword: string; password?: string }) => Promise<unknown>
         parseP12: (filePath: string, password: string) => Promise<unknown>
         openPortalWithCert: (data: { certId: number; url: string; masterPassword: string }) => Promise<unknown>

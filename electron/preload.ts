@@ -25,10 +25,10 @@ const api = {
     delete: (id: number) => ipcRenderer.invoke('certificates:delete', id),
     getAuditLog: (certId?: number) => ipcRenderer.invoke('certificates:getAuditLog', certId),
     openPortal: (certId: number, url: string) => ipcRenderer.invoke('certificates:openPortal', certId, url),
-    openBatchPortal: (data: { certs: Array<{ id: number; serialNumber: string; alias: string }>; url: string }) =>
-      ipcRenderer.invoke('certificates:openBatchPortal', data),
     scanOsStore: () => ipcRenderer.invoke('certificates:scanOsStore'),
     cleanOsStore: () => ipcRenderer.invoke('certificates:cleanOsStore'),
+    installOnDevice: (data: { certId: number; masterPassword: string }) =>
+      ipcRenderer.invoke('certificates:installOnDevice', data),
     importFromOsStore: (data: { thumbprint: string; alias: string; clientId: number | null; masterPassword: string }) =>
       ipcRenderer.invoke('certificates:importFromOsStore', data),
     parseP12: (filePath: string, password: string) =>
