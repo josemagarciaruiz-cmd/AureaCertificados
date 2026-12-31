@@ -115,6 +115,39 @@ await test('si el sistema no deja quitarlo, se reintenta más tarde', async () =
   assert.deepEqual(await f.broker.cleanLeftovers(), { cleaned: 1 })
 })
 
+// ── Actualizador ─────────────────────────────────────────────────────────────
+const updateBundle = join(dir, 'update-logic.mjs')
+await build({ entryPoints: ['electron/handlers/update-logic.ts'], outfile: updateBundle, format: 'esm', platform: 'node' })
+const { isNewer, pickAsset, isTrusted, REPO } = await import(pathToFileURL(updateBundle).href)
+const asset = (name, extra = {}) => ({
+  name,
+  size: 1,
+  digest: `sha256:${'a'.repeat(64)}`,
+  browser_download_url: `https://github.com/${REPO}/releases/download/v1.0.28/${name}`,
+  ...extra,
+})
+const assets = [asset('Aurea.Certificados-1.0.28-arm64.dmg'), asset('Aurea.Certificados.Setup.1.0.28.exe')]
+
+console.log('Actualizador')
+await test('solo avisa de versiones posteriores', async () => {
+  assert.equal(isNewer('v1.0.28', '1.0.27'), true)
+  assert.equal(isNewer('v1.0.100', '1.0.99'), true)
+  assert.equal(isNewer('v1.0.27', '1.0.27'), false)
+  assert.equal(isNewer('v1.0.9', '1.0.27'), false)
+  assert.equal(isNewer('borrador', '1.0.27'), false)
+})
+await test('elige el instalador de cada sistema', async () => {
+  assert.match(pickAsset(assets, 'win32', 'x64').name, /\.exe$/)
+  assert.match(pickAsset(assets, 'darwin', 'arm64').name, /arm64\.dmg$/)
+  assert.equal(pickAsset(assets, 'darwin', 'x64'), undefined)
+})
+await test('rechaza descargas sin huella o de otro origen', async () => {
+  assert.equal(isTrusted(assets[0]), true)
+  assert.equal(isTrusted(asset('a.exe', { digest: null })), false)
+  assert.equal(isTrusted(asset('a.exe', { browser_download_url: 'https://example.com/a.exe' })), false)
+  assert.equal(isTrusted(asset('..\\a.exe')), false)
+})
+
 // ── Almacén real ─────────────────────────────────────────────────────────────
 function makePfx(name) {
   const keys = forge.pki.rsa.generateKeyPair(2048)

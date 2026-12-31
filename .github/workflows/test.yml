@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'electron/handlers/os-store.ts'
+      - 'electron/handlers/update-logic.ts'
       - 'scripts/test-os-store.mjs'
       - '.github/workflows/test.yml'
   workflow_dispatch:
